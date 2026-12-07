@@ -1,0 +1,139 @@
+<section class="oe_container" style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; color: #1e293b;">
+    <div class="oe_row oe_spaced" style="max-width: 960px; margin: 0 auto 28px;">
+        <div class="col-12" style="padding: 0;">
+            <img src="banner.png"
+                 alt="eRechnungsAmpel — Official KoSIT Validator for Odoo"
+                 style="width: 100%; height: auto; border-radius: 12px; display: block; box-shadow: 0 4px 16px rgba(0, 15, 39, 0.14);"/>
+        </div>
+    </div>
+
+    <div class="oe_row oe_spaced" style="max-width: 960px; margin: 0 auto 28px;">
+        <div class="col-12">
+            <h2 style="color: #000f27; font-weight: 700; font-size: 26px; margin-bottom: 12px;">
+                Official KoSIT Validation (XRechnung 3.0 &amp; ZUGFeRD / Factur-X) Inside Odoo Accounting
+            </h2>
+            <p style="font-size: 15px; line-height: 1.6; color: #334155;">
+                <strong>XRechnung KoSIT Validator</strong> connects Odoo Accounting directly to the official
+                German <strong>KoSIT validator</strong> via the <strong>eRechnungsAmpel</strong> API
+                (<code>api.erechnungsampel.de</code>). Check outgoing customer invoices and incoming supplier
+                bills against EN 16931 and German <code>BR-DE-*</code> business rules before posting or sending,
+                and generate human-readable PDFs in one click.
+            </p>
+            <div style="background: #f0f6ff; border-left: 4px solid #2a6df4; padding: 14px 18px; border-radius: 6px; margin-top: 16px;">
+                <strong style="color: #000f27;">Included from the Free Plan &mdash; No Credit Card Required:</strong>
+                <span style="color: #334155;">
+                    Create a free API key at <code style="overflow-wrap: anywhere;">erechnungsampel.de/dashboard/keys</code> with
+                    <strong>50 validation checks/month</strong> and up to 2 active keys.
+                    Starter (500 credits/month) and Pro (3,000 credits/month) are available when your volume grows.
+                </span>
+            </div>
+        </div>
+    </div>
+
+    <div class="oe_row oe_spaced" style="max-width: 960px; margin: 0 auto 32px;">
+        <div class="col-12">
+            <h3 style="color: #000f27; font-weight: 700; font-size: 20px; margin-bottom: 16px;">Key Capabilities</h3>
+            <div class="row">
+                <div class="col-md-6" style="margin-bottom: 16px;">
+                    <div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 18px; height: 100%;">
+                        <h4 style="color: #000f27; font-size: 16px; font-weight: 700; margin-top: 0;">1. Official KoSIT Traffic Light on Every Invoice</h4>
+                        <p style="font-size: 14px; color: #475569; margin-bottom: 0;">
+                            Validates Odoo's native <code>account_edi_ubl_cii</code> XRechnung / Factur-X attachments
+                            as well as manually attached incoming supplier XML or ZUGFeRD PDF bills. Displays Green,
+                            Yellow, or Red badges in the invoice form, list view, and search filters.
+                        </p>
+                    </div>
+                </div>
+                <div class="col-md-6" style="margin-bottom: 16px;">
+                    <div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 18px; height: 100%;">
+                        <h4 style="color: #000f27; font-size: 16px; font-weight: 700; margin-top: 0;">2. Fail-Loud Rule Findings &amp; Fix Guides</h4>
+                        <p style="font-size: 14px; color: #475569; margin-bottom: 0;">
+                            An invoice rejected by KoSIT (<code>Red</code>) is never marked valid. Every violated
+                            <code>BR-*</code> and <code>BR-DE-*</code> rule is listed inside the
+                            <em>eRechnungsAmpel (KoSIT)</em> tab with field references (e.g. <code>BT-10</code>)
+                            and direct fix-guide links in German or English.
+                        </p>
+                    </div>
+                </div>
+                <div class="col-md-6" style="margin-bottom: 16px;">
+                    <div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 18px; height: 100%;">
+                        <h4 style="color: #000f27; font-size: 16px; font-weight: 700; margin-top: 0;">3. One-Click Human-Readable PDF</h4>
+                        <p style="font-size: 14px; color: #475569; margin-bottom: 0;">
+                            Turn raw XRechnung XML or ZUGFeRD PDF/A-3 files into clean, formatted German or English
+                            readable PDFs attached directly to the Odoo invoice &mdash; ideal for incoming XML vendor bills.
+                        </p>
+                    </div>
+                </div>
+                <div class="col-md-6" style="margin-bottom: 16px;">
+                    <div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 18px; height: 100%;">
+                        <h4 style="color: #000f27; font-size: 16px; font-weight: 700; margin-top: 0;">4. Bulk Action &amp; Standalone Validator Wizard</h4>
+                        <p style="font-size: 14px; color: #475569; margin-bottom: 0;">
+                            Select up to 20 invoices in the list view to batch-validate (automatically skipping
+                            already valid ones), or upload any ad-hoc XML/PDF under
+                            <em>Accounting &rarr; Reporting &rarr; eRechnungsAmpel Validator</em>.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="oe_row oe_spaced" style="max-width: 960px; margin: 0 auto 32px;">
+        <div class="col-12">
+            <h3 style="color: #000f27; font-weight: 700; font-size: 20px; margin-bottom: 12px;">
+                Invoice KoSIT Validation Tab &amp; Rule Findings
+            </h3>
+            <p style="font-size: 14px; color: #475569; margin-bottom: 14px;">
+                Validate any invoice directly from the form header, inspect the KoSIT ruleset version and findings table,
+                and open rule explanations or download a readable PDF.
+            </p>
+            <img src="screenshot_01_invoice.png"
+                 alt="Odoo Invoice Form with eRechnungsAmpel KoSIT status and findings table"
+                 style="width: 100%; height: auto; border-radius: 10px; border: 1px solid #cbd5e1; display: block;"/>
+        </div>
+    </div>
+
+    <div class="oe_row oe_spaced" style="max-width: 960px; margin: 0 auto 32px;">
+        <div class="col-12">
+            <h3 style="color: #000f27; font-weight: 700; font-size: 20px; margin-bottom: 12px;">
+                Quick Setup in Accounting Settings
+            </h3>
+            <p style="font-size: 14px; color: #475569; margin-bottom: 14px;">
+                Open <em>Accounting &rarr; Configuration &rarr; Settings &rarr; eRechnungsAmpel</em>, paste your API key
+                (included from the Free plan), choose German or English reports, and click <strong>Test Connection (0 credits)</strong>.
+            </p>
+            <img src="screenshot_02_settings.png"
+                 alt="Odoo Accounting Settings showing eRechnungsAmpel API key and 0-credit connection test"
+                 style="width: 100%; height: auto; border-radius: 10px; border: 1px solid #cbd5e1; display: block;"/>
+        </div>
+    </div>
+
+    <div class="oe_row oe_spaced" style="max-width: 960px; margin: 0 auto 32px;">
+        <div class="col-12">
+            <h3 style="color: #000f27; font-weight: 700; font-size: 20px; margin-bottom: 12px;">
+                Standalone E-Invoice Validator &amp; Readable PDF Renderer
+            </h3>
+            <p style="font-size: 14px; color: #475569; margin-bottom: 14px;">
+                Check incoming supplier e-invoices before creating a vendor bill under
+                <em>Accounting &rarr; Reporting &rarr; eRechnungsAmpel Validator</em>.
+            </p>
+            <img src="screenshot_03_validator.png"
+                 alt="Standalone eRechnungsAmpel KoSIT Validator wizard in Odoo"
+                 style="width: 100%; height: auto; border-radius: 10px; border: 1px solid #cbd5e1; display: block;"/>
+        </div>
+    </div>
+
+    <div class="oe_row oe_spaced" style="max-width: 960px; margin: 0 auto 24px;">
+        <div class="col-12" style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 20px 22px;">
+            <h3 style="color: #000f27; font-weight: 700; font-size: 18px; margin-top: 0; margin-bottom: 10px;">
+                Data Processing, Privacy &amp; Scope
+            </h3>
+            <ul style="font-size: 14px; line-height: 1.65; color: #475569; padding-left: 20px; margin-bottom: 10px;">
+                <li><strong>Strictly Opt-In:</strong> No invoice data leaves Odoo until an accounting user enters an API key and clicks <em>Validate</em> or <em>Readable PDF</em>.</li>
+                <li><strong>EU Processing &amp; Zero Retention:</strong> Uploaded XML/PDF bytes are sent over HTTPS to <code style="overflow-wrap: anywhere;">https://api.erechnungsampel.de</code> (Frankfurt, Germany), never written to application logs, and deleted within 30 minutes.</li>
+                <li><strong>Scope:</strong> Technical EN 16931 / KoSIT format validation only &mdash; no tax advice and no GoBD archiving service. Tax rates and statutory archiving remain handled by your accounting system and tax advisor.</li>
+                <li><strong>Privacy Policy &amp; Docs:</strong> <code style="overflow-wrap: anywhere;">https://erechnungsampel.de/en/privacy</code> &middot; <code style="overflow-wrap: anywhere;">https://erechnungsampel.de/en/docs</code> &middot; Support: <code style="overflow-wrap: anywhere;">kontakt@erechnungsampel.de</code></li>
+            </ul>
+        </div>
+    </div>
+</section>

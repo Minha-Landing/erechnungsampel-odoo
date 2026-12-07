@@ -1,0 +1,202 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* account_erechnungsampel
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 18.0\n"
+"Report-Msgid-Bugs-To: https://erechnungsampel.de\n"
+"POT-Creation-Date: 2026-12-07 02:20+0000\n"
+"PO-Revision-Date: 2026-12-07 02:20+0000\n"
+"Last-Translator: eRechnungsAmpel <kontakt@erechnungsampel.de>\n"
+"Language-Team: German <kontakt@erechnungsampel.de>\n"
+"Language: de\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#. module: account_erechnungsampel
+#: model:ir.model.fields,field_description:account_erechnungsampel.field_account_move__erechnungsampel_status
+msgid "E-Invoice (KoSIT)"
+msgstr "E-Rechnung (KoSIT)"
+
+#. module: account_erechnungsampel
+#: model:ir.model.fields.selection,name:account_erechnungsampel.selection__account_move__erechnungsampel_status__none
+msgid "Not validated"
+msgstr "Noch nicht geprüft"
+
+#. module: account_erechnungsampel
+#: model:ir.model.fields.selection,name:account_erechnungsampel.selection__account_move__erechnungsampel_status__green
+msgid "Green (KoSIT Valid)"
+msgstr "Grün (KoSIT bestanden)"
+
+#. module: account_erechnungsampel
+#: model:ir.model.fields.selection,name:account_erechnungsampel.selection__account_move__erechnungsampel_status__yellow
+msgid "Yellow (Warnings)"
+msgstr "Gelb (Warnungen)"
+
+#. module: account_erechnungsampel
+#: model:ir.model.fields.selection,name:account_erechnungsampel.selection__account_move__erechnungsampel_status__red
+msgid "Red (Errors)"
+msgstr "Rot (Fehler)"
+
+#. module: account_erechnungsampel
+#: model_terms:ir.ui.view,arch_db:account_erechnungsampel.view_move_form_erechnungsampel
+msgid "Validate E-Invoice (KoSIT)"
+msgstr "E-Rechnung prüfen (KoSIT)"
+
+#. module: account_erechnungsampel
+#: model_terms:ir.ui.view,arch_db:account_erechnungsampel.view_move_form_erechnungsampel
+msgid "Readable E-Invoice PDF"
+msgstr "Lesbares E-Rechnungs-PDF"
+
+#. module: account_erechnungsampel
+#: model_terms:ir.ui.view,arch_db:account_erechnungsampel.view_move_form_erechnungsampel
+msgid "Validate with KoSIT"
+msgstr "Mit KoSIT prüfen"
+
+#. module: account_erechnungsampel
+#: model_terms:ir.ui.view,arch_db:account_erechnungsampel.view_move_form_erechnungsampel
+msgid "Download Readable PDF"
+msgstr "Lesbares PDF herunterladen"
+
+#. module: account_erechnungsampel
+#: model_terms:ir.ui.view,arch_db:account_erechnungsampel.view_move_form_erechnungsampel
+msgid "KoSIT Valid (Green)"
+msgstr "KoSIT gültig (Grün)"
+
+#. module: account_erechnungsampel
+#: model_terms:ir.ui.view,arch_db:account_erechnungsampel.view_move_form_erechnungsampel
+msgid "Passed official KoSIT validation with 0 errors."
+msgstr "Offizielle KoSIT-Prüfung mit 0 Fehlern bestanden."
+
+#. module: account_erechnungsampel
+#: model_terms:ir.ui.view,arch_db:account_erechnungsampel.view_move_form_erechnungsampel
+msgid "KoSIT Warnings (Yellow)"
+msgstr "KoSIT-Warnungen (Gelb)"
+
+#. module: account_erechnungsampel
+#: model_terms:ir.ui.view,arch_db:account_erechnungsampel.view_move_form_erechnungsampel
+msgid "Valid with warnings — inspect the eRechnungsAmpel (KoSIT) tab."
+msgstr "Gültig mit Warnungen — prüfen Sie den Reiter „eRechnungsAmpel (KoSIT)“."
+
+#. module: account_erechnungsampel
+#: model_terms:ir.ui.view,arch_db:account_erechnungsampel.view_move_form_erechnungsampel
+msgid "KoSIT Failed (Red)"
+msgstr "KoSIT nicht bestanden (Rot)"
+
+#. module: account_erechnungsampel
+#: model_terms:ir.ui.view,arch_db:account_erechnungsampel.view_move_form_erechnungsampel
+msgid "Rejected by the official KoSIT validator — inspect the eRechnungsAmpel (KoSIT) tab before sending."
+msgstr "Vom offiziellen KoSIT-Validator abgelehnt — prüfen Sie den Reiter „eRechnungsAmpel (KoSIT)“ vor dem Versand."
+
+#. module: account_erechnungsampel
+#: model_terms:ir.ui.view,arch_db:account_erechnungsampel.view_move_form_erechnungsampel
+msgid "Official KoSIT Validation"
+msgstr "Offizielle KoSIT-Prüfung"
+
+#. module: account_erechnungsampel
+#: model_terms:ir.ui.view,arch_db:account_erechnungsampel.view_move_form_erechnungsampel
+msgid "Audit Metadata"
+msgstr "Prüfmetadaten"
+
+#. module: account_erechnungsampel
+#: model_terms:ir.ui.view,arch_db:account_erechnungsampel.view_move_form_erechnungsampel
+msgid "Rule guide"
+msgstr "Regelerklärung"
+
+#. module: account_erechnungsampel
+#: model:ir.actions.server,name:account_erechnungsampel.action_server_erechnungsampel_bulk_validate
+msgid "eRechnungsAmpel: Validate E-Invoices (KoSIT)"
+msgstr "eRechnungsAmpel: E-Rechnungen prüfen (KoSIT)"
+
+#. module: account_erechnungsampel
+#: model:ir.ui.menu,name:account_erechnungsampel.menu_erechnungsampel_validator
+msgid "eRechnungsAmpel Validator"
+msgstr "eRechnungsAmpel-Prüfer"
+
+#. module: account_erechnungsampel
+#: model_terms:ir.ui.view,arch_db:account_erechnungsampel.res_config_settings_view_form_erechnungsampel
+msgid "eRechnungsAmpel — Official KoSIT E-Invoice Validation"
+msgstr "eRechnungsAmpel — Offizielle KoSIT-Prüfung für E-Rechnungen"
+
+#. module: account_erechnungsampel
+#: model_terms:ir.ui.view,arch_db:account_erechnungsampel.res_config_settings_view_form_erechnungsampel
+msgid "Get free API key (50 checks/mo) ↗"
+msgstr "Kostenlosen API-Schlüssel erstellen (50/Monat) ↗"
+
+#. module: account_erechnungsampel
+#: model_terms:ir.ui.view,arch_db:account_erechnungsampel.res_config_settings_view_form_erechnungsampel
+msgid "Test Connection (0 credits)"
+msgstr "Verbindung testen (0 Credits)"
+
+#. module: account_erechnungsampel
+#: model_terms:ir.ui.view,arch_db:account_erechnungsampel.res_config_settings_view_form_erechnungsampel
+msgid "API Key"
+msgstr "API-Schlüssel"
+
+#. module: account_erechnungsampel
+#: model_terms:ir.ui.view,arch_db:account_erechnungsampel.res_config_settings_view_form_erechnungsampel
+msgid "Report & PDF Language"
+msgstr "Sprache für Bericht & PDF"
+
+#. module: account_erechnungsampel
+#: model_terms:ir.ui.view,arch_db:account_erechnungsampel.res_config_settings_view_form_erechnungsampel
+msgid "API Base URL"
+msgstr "API-Basis-URL"
+
+#. module: account_erechnungsampel
+#: model_terms:ir.ui.view,arch_db:account_erechnungsampel.res_config_settings_view_form_erechnungsampel
+msgid "Invoice Chatter Summary"
+msgstr "Prüfnotiz im Rechnungs-Chatter"
+
+#. module: account_erechnungsampel
+#: code:addons/account_erechnungsampel/models/res_config_settings.py
+msgid "eRechnungsAmpel Connected"
+msgstr "Mit eRechnungsAmpel verbunden"
+
+#. module: account_erechnungsampel
+#: code:addons/account_erechnungsampel/models/res_config_settings.py
+msgid "Plan: %(plan)s · Balance: %(credits)s credits (Validate: %(val)s, Readable PDF: %(vis)s)."
+msgstr "Tarif: %(plan)s · Guthaben: %(credits)s Credits (Prüfung: %(val)s, Lesbares PDF: %(vis)s)."
+
+#. module: account_erechnungsampel
+#: code:addons/account_erechnungsampel/models/account_move.py
+msgid "You need Accounting / Invoicing permissions to validate e-invoices."
+msgstr "Für die Prüfung von E-Rechnungen benötigen Sie Buchhaltungs- bzw. Abrechnungsrechte."
+
+#. module: account_erechnungsampel
+#: code:addons/account_erechnungsampel/models/account_move.py
+msgid "No XRechnung XML or ZUGFeRD / Factur-X PDF attachment found on invoice %(name)s. Attach the e-invoice file or generate the EDI document first (0 credits consumed)."
+msgstr "An der Rechnung %(name)s wurde keine XRechnung-XML- oder ZUGFeRD-/Factur-X-PDF-Datei gefunden. Hängen Sie die E-Rechnung an oder erzeugen Sie zuerst das EDI-Dokument (0 Credits verbraucht)."
+
+#. module: account_erechnungsampel
+#: code:addons/account_erechnungsampel/models/account_move.py
+msgid "Green — Passed official KoSIT validation with 0 errors."
+msgstr "Grün — Offizielle KoSIT-Prüfung mit 0 Fehlern bestanden."
+
+#. module: account_erechnungsampel
+#: code:addons/account_erechnungsampel/models/account_move.py
+msgid "Yellow — Valid with %(count)d warning(s). Check the eRechnungsAmpel (KoSIT) tab."
+msgstr "Gelb — Gültig mit %(count)d Warnung(en). Prüfen Sie den Reiter „eRechnungsAmpel (KoSIT)“."
+
+#. module: account_erechnungsampel
+#: code:addons/account_erechnungsampel/models/account_move.py
+msgid "Red — Failed official KoSIT validation (%(count)d error(s)). Check the eRechnungsAmpel (KoSIT) tab for rule details."
+msgstr "Rot — Offizielle KoSIT-Prüfung nicht bestanden (%(count)d Fehler). Prüfen Sie den Reiter „eRechnungsAmpel (KoSIT)“ für die Regeldetails."
+
+#. module: account_erechnungsampel
+#: code:addons/account_erechnungsampel/models/account_move.py
+msgid "Bulk KoSIT validation complete: %(ok)d valid, %(fail)d failed (check invoice details), %(skip)d skipped (already valid)."
+msgstr "KoSIT-Sammelprüfung abgeschlossen: %(ok)d gültig, %(fail)d fehlgeschlagen (Rechnungsdetails prüfen), %(skip)d übersprungen (bereits gültig)."
+
+#. module: account_erechnungsampel
+#: code:addons/account_erechnungsampel/models/account_move.py
+msgid "Batch limit is %(limit)d invoices per run (%(extra)d not processed yet)."
+msgstr "Das Stapellimit beträgt %(limit)d Rechnungen pro Durchlauf (%(extra)d noch nicht verarbeitet)."
+
+#. module: account_erechnungsampel
+#: code:addons/account_erechnungsampel/wizard/validate_invoice_wizard.py
+msgid "Please choose an XRechnung XML or ZUGFeRD / Factur-X PDF file first."
+msgstr "Bitte wählen Sie zuerst eine XRechnung-XML- oder ZUGFeRD-/Factur-X-PDF-Datei aus."

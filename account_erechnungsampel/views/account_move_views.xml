@@ -1,0 +1,153 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- 1. Invoice / Vendor Bill Form View -->
+    <record id="view_move_form_erechnungsampel" model="ir.ui.view">
+        <field name="name">account.move.form.inherit.erechnungsampel</field>
+        <field name="model">account.move</field>
+        <field name="inherit_id" ref="account.view_move_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header" position="inside">
+                <button name="action_erechnungsampel_validate"
+                        string="Validate E-Invoice (KoSIT)"
+                        type="object"
+                        class="btn-secondary"
+                        invisible="move_type not in ('out_invoice', 'out_refund', 'in_invoice', 'in_refund')"
+                        groups="account.group_account_invoice"/>
+                <button name="action_erechnungsampel_visualize_pdf"
+                        string="Readable E-Invoice PDF"
+                        type="object"
+                        class="btn-secondary"
+                        invisible="move_type not in ('out_invoice', 'out_refund', 'in_invoice', 'in_refund')"
+                        groups="account.group_account_invoice"/>
+            </xpath>
+
+            <xpath expr="//div[hasclass('oe_title')]" position="after">
+                <div class="o_era_status_strip o_era_status_green"
+                     invisible="erechnungsampel_status != 'green'">
+                    <strong>KoSIT Valid (Green)</strong>
+                    <span class="ms-2">Passed official KoSIT validation with 0 errors.</span>
+                </div>
+                <div class="o_era_status_strip o_era_status_yellow"
+                     invisible="erechnungsampel_status != 'yellow'">
+                    <strong>KoSIT Warnings (Yellow)</strong>
+                    <span class="ms-2">Valid with warnings — inspect the eRechnungsAmpel (KoSIT) tab.</span>
+                </div>
+                <div class="o_era_status_strip o_era_status_red"
+                     invisible="erechnungsampel_status != 'red'">
+                    <strong>KoSIT Failed (Red)</strong>
+                    <span class="ms-2">Rejected by the official KoSIT validator — inspect the eRechnungsAmpel (KoSIT) tab before sending.</span>
+                </div>
+            </xpath>
+
+            <xpath expr="//notebook" position="inside">
+                <page string="eRechnungsAmpel (KoSIT)"
+                      name="erechnungsampel_kosit_tab"
+                      invisible="move_type not in ('out_invoice', 'out_refund', 'in_invoice', 'in_refund')">
+                    <group>
+                        <group string="Official KoSIT Validation">
+                            <field name="erechnungsampel_status"
+                                   widget="badge"
+                                   decoration-success="erechnungsampel_status == 'green'"
+                                   decoration-warning="erechnungsampel_status == 'yellow'"
+                                   decoration-danger="erechnungsampel_status == 'red'"/>
+                            <field name="erechnungsampel_filename" invisible="not erechnungsampel_filename"/>
+                            <field name="erechnungsampel_format" invisible="not erechnungsampel_format"/>
+                            <field name="erechnungsampel_profile" invisible="not erechnungsampel_profile"/>
+                            <field name="erechnungsampel_rules_version" invisible="not erechnungsampel_rules_version"/>
+                        </group>
+                        <group string="Audit Metadata">
+                            <field name="erechnungsampel_validated_at" invisible="not erechnungsampel_validated_at"/>
+                            <field name="erechnungsampel_error_count"/>
+                            <field name="erechnungsampel_warning_count"/>
+                            <field name="erechnungsampel_duration_ms" invisible="not erechnungsampel_duration_ms"/>
+                            <field name="erechnungsampel_request_id" invisible="not erechnungsampel_request_id"/>
+                        </group>
+                    </group>
+
+                    <div class="alert alert-warning" role="alert" invisible="not erechnungsampel_last_error">
+                        <field name="erechnungsampel_last_error" readonly="1" nolabel="1"/>
+                    </div>
+
+                    <div class="o_era_tab_actions mb16">
+                        <button name="action_erechnungsampel_validate"
+                                string="Validate with KoSIT"
+                                type="object"
+                                class="btn-primary me-2"
+                                groups="account.group_account_invoice"/>
+                        <button name="action_erechnungsampel_visualize_pdf"
+                                string="Download Readable PDF"
+                                type="object"
+                                class="btn-secondary"
+                                groups="account.group_account_invoice"/>
+                    </div>
+
+                    <field name="erechnungsampel_finding_ids" readonly="1" invisible="not erechnungsampel_finding_ids">
+                        <list decoration-danger="severity == 'error'" decoration-warning="severity == 'warning'">
+                            <field name="rule"/>
+                            <field name="severity"
+                                   widget="badge"
+                                   decoration-danger="severity == 'error'"
+                                   decoration-warning="severity == 'warning'"/>
+                            <field name="field_path"/>
+                            <field name="message"/>
+                            <field name="doc_url" widget="url" text="Rule guide"/>
+                        </list>
+                    </field>
+
+                    <p class="text-muted mt16 small">
+                        Format validation only — no tax advice and no GoBD archiving service.
+                        Files are sent to api.erechnungsampel.de in Frankfurt only when triggered and deleted within 30 minutes.
+                    </p>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- 2. Invoices / Bills List View Column -->
+    <record id="view_invoice_tree_erechnungsampel" model="ir.ui.view">
+        <field name="name">account.move.list.inherit.erechnungsampel</field>
+        <field name="model">account.move</field>
+        <field name="inherit_id" ref="account.view_invoice_tree"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='amount_total_in_currency_signed']" position="after">
+                <field name="erechnungsampel_status"
+                       widget="badge"
+                       decoration-success="erechnungsampel_status == 'green'"
+                       decoration-warning="erechnungsampel_status == 'yellow'"
+                       decoration-danger="erechnungsampel_status == 'red'"
+                       optional="show"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- 3. Search Filters on Invoices / Bills -->
+    <record id="view_account_move_filter_erechnungsampel" model="ir.ui.view">
+        <field name="name">account.move.search.inherit.erechnungsampel</field>
+        <field name="model">account.move</field>
+        <field name="inherit_id" ref="account.view_account_move_filter"/>
+        <field name="arch" type="xml">
+            <xpath expr="//filter[@name='posted']" position="after">
+                <separator/>
+                <filter string="KoSIT Valid (Green)"
+                        name="filter_erechnungsampel_green"
+                        domain="[('erechnungsampel_status', '=', 'green')]"/>
+                <filter string="KoSIT Errors (Red)"
+                        name="filter_erechnungsampel_red"
+                        domain="[('erechnungsampel_status', '=', 'red')]"/>
+                <filter string="KoSIT Not Validated"
+                        name="filter_erechnungsampel_none"
+                        domain="[('erechnungsampel_status', '=', 'none'), ('move_type', 'in', ('out_invoice', 'out_refund', 'in_invoice', 'in_refund'))]"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- 4. Bulk Server Action (Multi-Select Validate up to 20 Invoices) -->
+    <record id="action_server_erechnungsampel_bulk_validate" model="ir.actions.server">
+        <field name="name">eRechnungsAmpel: Validate E-Invoices (KoSIT)</field>
+        <field name="model_id" ref="account.model_account_move"/>
+        <field name="binding_model_id" ref="account.model_account_move"/>
+        <field name="binding_view_types">list</field>
+        <field name="state">code</field>
+        <field name="code">action = records.action_erechnungsampel_bulk_validate()</field>
+    </record>
+</odoo>

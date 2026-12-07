@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="res_config_settings_view_form_erechnungsampel" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.inherit.erechnungsampel</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="account.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//app[@name='account']" position="inside">
+                <block title="eRechnungsAmpel — Official KoSIT E-Invoice Validation" name="erechnungsampel_setting_container">
+                    <div class="col-12 o_era_settings_hero">
+                        <div class="o_era_settings_hero_brand">
+                            <span class="o_era_settings_hero_title">eRechnungsAmpel</span>
+                            <span class="o_era_settings_hero_tag">KoSIT · EN 16931</span>
+                            <p class="o_era_settings_hero_sub">
+                                Official KoSIT validation for XRechnung 3.0 &amp; ZUGFeRD / Factur-X and readable PDF rendering.
+                                Included from the Free plan (50 checks/month, up to 2 keys, no credit card).
+                                Invoice files are processed in Frankfurt and deleted within 30 minutes.
+                            </p>
+                        </div>
+                        <div class="o_era_settings_hero_cta">
+                            <a href="https://erechnungsampel.de/dashboard/keys"
+                               target="_blank"
+                               rel="noopener noreferrer"
+                               class="o_era_pill_cta">
+                                Get free API key (50 checks/mo) ↗
+                            </a>
+                        </div>
+                    </div>
+
+                    <setting id="erechnungsampel_api_key_setting"
+                             string="API Key"
+                             help="Create an API key in your eRechnungsAmpel Dashboard (Free: 50/mo, Starter: 500/mo, Pro: 3,000/mo).">
+                        <field name="erechnungsampel_api_key" password="True" placeholder="era_live_..."/>
+                        <div class="mt8">
+                            <button name="action_erechnungsampel_test_connection"
+                                    type="object"
+                                    string="Test Connection (0 credits)"
+                                    class="btn-secondary"/>
+                        </div>
+                    </setting>
+
+                    <setting id="erechnungsampel_language_setting"
+                             string="Report &amp; PDF Language"
+                             help="Language for KoSIT rule findings and rendered readable PDF documents.">
+                        <field name="erechnungsampel_language"/>
+                    </setting>
+
+                    <setting id="erechnungsampel_base_url_setting"
+                             string="API Base URL"
+                             help="Default: https://api.erechnungsampel.de (server in Frankfurt, Germany).">
+                        <field name="erechnungsampel_base_url" placeholder="https://api.erechnungsampel.de"/>
+                    </setting>
+
+                    <setting id="erechnungsampel_chatter_setting"
+                             string="Invoice Chatter Summary"
+                             help="Log the KoSIT traffic light and ruleset version on the invoice chatter (never logs invoice content). Format validation only — no tax advice.">
+                        <field name="erechnungsampel_post_chatter"/>
+                    </setting>
+                </block>
+            </xpath>
+        </field>
+    </record>
+</odoo>

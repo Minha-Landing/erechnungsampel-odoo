@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_erechnungsampel_validate_wizard_form" model="ir.ui.view">
+        <field name="name">erechnungsampel.validate.wizard.form</field>
+        <field name="model">erechnungsampel.validate.wizard</field>
+        <field name="arch" type="xml">
+            <form string="eRechnungsAmpel — KoSIT Validator &amp; Readable PDF" create="0" delete="0">
+                <sheet>
+                    <div class="o_era_settings_hero mb16">
+                        <div class="o_era_settings_hero_brand">
+                            <span class="o_era_settings_hero_title">eRechnungsAmpel</span>
+                            <span class="o_era_settings_hero_tag">for Odoo · KoSIT Validator</span>
+                            <p class="o_era_settings_hero_sub">
+                                Upload any incoming or outgoing XRechnung XML (UBL/CII) or ZUGFeRD / Factur-X PDF (max. 10 MiB)
+                                to validate against official KoSIT rules or download a readable PDF.
+                            </p>
+                        </div>
+                        <div class="o_era_settings_hero_cta">
+                            <a href="https://erechnungsampel.de/dashboard/keys"
+                               target="_blank"
+                               rel="noopener noreferrer"
+                               class="o_era_pill_cta">
+                                Manage API Key ↗
+                            </a>
+                        </div>
+                    </div>
+
+                    <group>
+                        <group string="Upload E-Invoice">
+                            <field name="file_name" invisible="1"/>
+                            <field name="file_data" filename="file_name" widget="binary"/>
+                        </group>
+                        <group string="Result" invisible="status == 'none'">
+                            <field name="status"
+                                   widget="badge"
+                                   decoration-success="status == 'green'"
+                                   decoration-warning="status == 'yellow'"
+                                   decoration-danger="status == 'red'"/>
+                            <field name="detected_format"/>
+                            <field name="detected_profile"/>
+                            <field name="rules_version"/>
+                            <field name="duration_ms"/>
+                        </group>
+                    </group>
+
+                    <div class="mb16">
+                        <button name="action_validate"
+                                string="Validate with KoSIT"
+                                type="object"
+                                class="btn-primary me-2"/>
+                        <button name="action_download_pdf"
+                                string="Download Readable PDF"
+                                type="object"
+                                class="btn-secondary"/>
+                    </div>
+
+                    <group string="Invoice Summary" invisible="status == 'none'">
+                        <group>
+                            <field name="invoice_number"/>
+                            <field name="issue_date"/>
+                            <field name="gross_total"/>
+                        </group>
+                        <group>
+                            <field name="seller_name"/>
+                            <field name="buyer_name"/>
+                            <field name="request_id"/>
+                        </group>
+                    </group>
+
+                    <div class="o_era_status_strip o_era_status_green mb16"
+                         invisible="status != 'green' or finding_ids">
+                        <strong>Green — No errors or warnings.</strong>
+                        <span class="ms-2">The invoice meets all checked EN 16931 / XRechnung rules.</span>
+                    </div>
+
+                    <field name="finding_ids" readonly="1" invisible="not finding_ids">
+                        <list decoration-danger="severity == 'error'" decoration-warning="severity == 'warning'">
+                            <field name="rule"/>
+                            <field name="severity"
+                                   widget="badge"
+                                   decoration-danger="severity == 'error'"
+                                   decoration-warning="severity == 'warning'"/>
+                            <field name="field_path"/>
+                            <field name="message"/>
+                            <field name="doc_url" widget="url" text="Rule guide"/>
+                        </list>
+                    </field>
+
+                    <p class="text-muted mt16 small">
+                        Processed in Frankfurt, Germany and deleted within 30 minutes.
+                        Format validation only — no tax advice.
+                    </p>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_erechnungsampel_validate_wizard" model="ir.actions.act_window">
+        <field name="name">eRechnungsAmpel KoSIT Validator</field>
+        <field name="res_model">erechnungsampel.validate.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">current</field>
+    </record>
+
+    <menuitem id="menu_erechnungsampel_validator"
+              name="eRechnungsAmpel Validator"
+              parent="account.menu_finance_reports"
+              action="action_erechnungsampel_validate_wizard"
+              groups="account.group_account_invoice"
+              sequence="95"/>
+</odoo>
