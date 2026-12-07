@@ -82,7 +82,7 @@
                     </div>
 
                     <field name="erechnungsampel_finding_ids" readonly="1" invisible="not erechnungsampel_finding_ids">
-                        <list decoration-danger="severity == 'error'" decoration-warning="severity == 'warning'">
+                        <tree decoration-danger="severity == 'error'" decoration-warning="severity == 'warning'">
                             <field name="rule"/>
                             <field name="severity"
                                    widget="badge"
@@ -91,7 +91,7 @@
                             <field name="field_path"/>
                             <field name="message"/>
                             <field name="doc_url" widget="url" text="Rule guide"/>
-                        </list>
+                        </tree>
                     </field>
 
                     <p class="text-muted mt16 small">

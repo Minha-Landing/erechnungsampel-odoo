@@ -18,7 +18,7 @@ Key features:
 - Strictly opt-in: files are only sent to api.erechnungsampel.de (Frankfurt, Germany) when triggered, never logged, and deleted within 30 minutes
 - Format validation only — no tax advice and no GoBD archiving service
     """,
-    "version": "18.0.1.0.0",
+    "version": "17.0.1.0.0",
     "category": "Accounting/Localizations/EDI",
     "author": "Minha Landing (eRechnungsAmpel)",
     "website": "https://erechnungsampel.de/en/docs",
