@@ -2,7 +2,7 @@
     <div class="oe_row oe_spaced" style="max-width: 960px; margin: 0 auto 28px;">
         <div class="col-12" style="padding: 0;">
             <img src="banner.png"
-                 alt="eRechnungsAmpel — Official KoSIT Validator for Odoo"
+                 alt="eRechnungsAmpel — Official KoSIT Validator for Odoo (XRechnung &amp; ZUGFeRD)"
                  style="width: 100%; height: auto; border-radius: 12px; display: block; box-shadow: 0 4px 16px rgba(0, 15, 39, 0.14);"/>
         </div>
     </div>
@@ -10,21 +10,24 @@
     <div class="oe_row oe_spaced" style="max-width: 960px; margin: 0 auto 28px;">
         <div class="col-12">
             <h2 style="color: #000f27; font-weight: 700; font-size: 26px; margin-bottom: 12px;">
-                Official KoSIT Validation (XRechnung 3.0 &amp; ZUGFeRD / Factur-X) Inside Odoo Accounting
+                4-Layer German E-Invoice Validation (KoSIT, EU VIES, IBAN &amp; ZUGFeRD Visual Check) for Odoo
             </h2>
             <p style="font-size: 15px; line-height: 1.6; color: #334155;">
-                <strong>XRechnung KoSIT Validator</strong> connects Odoo Accounting directly to the official
-                German <strong>KoSIT validator</strong> via the <strong>eRechnungsAmpel</strong> API
-                (<code>api.erechnungsampel.de</code>). Check outgoing customer invoices and incoming supplier
-                bills against EN 16931 and German <code>BR-DE-*</code> business rules before posting or sending,
-                and generate human-readable PDFs in one click.
+                <strong>XRechnung KoSIT Validator</strong> connects Odoo Accounting (Odoo 17, 18 &amp; 19, Community and Enterprise)
+                to the official German <strong>KoSIT validator</strong> via <strong>eRechnungsAmpel</strong>
+                (<code style="overflow-wrap: anywhere;">api.erechnungsampel.de</code>). Verify outgoing customer invoices and
+                incoming supplier bills against <strong>EN 16931</strong>, <strong>XRechnung 3.0.2</strong>,
+                <strong>ZUGFeRD / Factur-X</strong>, and German <code>BR-DE-*</code> rules (including Leitweg-ID / <code>BT-10</code>),
+                check SEPA IBAN &amp; live EU VIES VAT IDs (<em>USt-IdNr.</em>), detect ZUGFeRD PDF-vs-XML mismatches
+                (<em>Sichtbild-Abgleich</em>), render readable German/English PDFs, and forward e-invoices straight to your
+                eRechnungsAmpel Email Inbox (<em>Posteingang</em>) for accounting / DATEV / Steuerberater workflows.
             </p>
             <div style="background: #f0f6ff; border-left: 4px solid #2a6df4; padding: 14px 18px; border-radius: 6px; margin-top: 16px;">
                 <strong style="color: #000f27;">Included from the Free Plan &mdash; No Credit Card Required:</strong>
                 <span style="color: #334155;">
-                    Create a free API key at <code style="overflow-wrap: anywhere;">erechnungsampel.de/dashboard/keys</code> with
-                    <strong>50 validation checks/month</strong> and up to 2 active keys.
-                    Starter (500 credits/month) and Pro (3,000 credits/month) are available when your volume grows.
+                    Create a free account and API key at <code style="overflow-wrap: anywhere;">erechnungsampel.de/dashboard/keys</code>
+                    with <strong>50 validation checks/month</strong>, <strong>10 Email Inbox checks/month</strong>, and up to
+                    <strong>2 active API keys</strong>. Connection checks (<code>GET /v1/account</code>) consume 0 credits.
                 </span>
             </div>
         </div>
@@ -32,44 +35,49 @@
 
     <div class="oe_row oe_spaced" style="max-width: 960px; margin: 0 auto 32px;">
         <div class="col-12">
-            <h3 style="color: #000f27; font-weight: 700; font-size: 20px; margin-bottom: 16px;">Key Capabilities</h3>
+            <h3 style="color: #000f27; font-weight: 700; font-size: 20px; margin-bottom: 16px;">
+                4-Layer Validation &amp; Accounting Workflow Capabilities
+            </h3>
             <div class="row">
                 <div class="col-md-6" style="margin-bottom: 16px;">
                     <div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 18px; height: 100%;">
-                        <h4 style="color: #000f27; font-size: 16px; font-weight: 700; margin-top: 0;">1. Official KoSIT Traffic Light on Every Invoice</h4>
+                        <h4 style="color: #000f27; font-size: 16px; font-weight: 700; margin-top: 0;">1. Official KoSIT Traffic Light (EN 16931 &amp; BR-DE-*)</h4>
                         <p style="font-size: 14px; color: #475569; margin-bottom: 0;">
-                            Validates Odoo's native <code>account_edi_ubl_cii</code> XRechnung / Factur-X attachments
-                            as well as manually attached incoming supplier XML or ZUGFeRD PDF bills. Displays Green,
-                            Yellow, or Red badges in the invoice form, list view, and search filters.
+                            Validates Odoo's native <code>account_edi_ubl_cii</code> XRechnung / Factur-X XML attachments
+                            as well as manually attached incoming supplier XML or ZUGFeRD PDF/A-3 bills. Displays Green,
+                            Yellow, or Red badges in the invoice form, list view, and search filters. Rejected (<code>Red</code>)
+                            invoices are never marked valid, and every violated rule links directly to its German/English fix guide.
                         </p>
                     </div>
                 </div>
                 <div class="col-md-6" style="margin-bottom: 16px;">
                     <div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 18px; height: 100%;">
-                        <h4 style="color: #000f27; font-size: 16px; font-weight: 700; margin-top: 0;">2. Fail-Loud Rule Findings &amp; Fix Guides</h4>
+                        <h4 style="color: #000f27; font-size: 16px; font-weight: 700; margin-top: 0;">2. EU VIES VAT ID, SEPA IBAN &amp; ZUGFeRD Visual Check</h4>
                         <p style="font-size: 14px; color: #475569; margin-bottom: 0;">
-                            An invoice rejected by KoSIT (<code>Red</code>) is never marked valid. Every violated
-                            <code>BR-*</code> and <code>BR-DE-*</code> rule is listed inside the
-                            <em>eRechnungsAmpel (KoSIT)</em> tab with field references (e.g. <code>BT-10</code>)
-                            and direct fix-guide links in German or English.
+                            Goes beyond syntax checks: validates SEPA IBAN checksums (ISO 13616 / Mod-97-10), checks
+                            seller &amp; buyer EU VAT IDs (<em>USt-IdNr.</em>) with opt-in live European Commission
+                            <strong>VIES</strong> verification, and flags discrepancies between a ZUGFeRD PDF's visible
+                            page and its embedded XML (<em>Sichtbild-Abgleich</em>).
                         </p>
                     </div>
                 </div>
                 <div class="col-md-6" style="margin-bottom: 16px;">
                     <div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 18px; height: 100%;">
-                        <h4 style="color: #000f27; font-size: 16px; font-weight: 700; margin-top: 0;">3. One-Click Human-Readable PDF</h4>
+                        <h4 style="color: #000f27; font-size: 16px; font-weight: 700; margin-top: 0;">3. Readable PDF &amp; Email Inbox (Posteingang) Forwarding</h4>
                         <p style="font-size: 14px; color: #475569; margin-bottom: 0;">
-                            Turn raw XRechnung XML or ZUGFeRD PDF/A-3 files into clean, formatted German or English
-                            readable PDFs attached directly to the Odoo invoice &mdash; ideal for incoming XML vendor bills.
+                            Render raw XRechnung XML or ZUGFeRD PDFs into clean, human-readable German or English PDFs
+                            attached directly to the Odoo invoice. Optionally configure your eRechnungsAmpel
+                            <em>Posteingang</em> address (<code>@eingang.erechnungsampel.de</code>) to forward Odoo e-invoices
+                            for automated checking, dashboard metadata history, and Steuerberater / DATEV forwarding.
                         </p>
                     </div>
                 </div>
                 <div class="col-md-6" style="margin-bottom: 16px;">
                     <div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 18px; height: 100%;">
-                        <h4 style="color: #000f27; font-size: 16px; font-weight: 700; margin-top: 0;">4. Bulk Action &amp; Standalone Validator Wizard</h4>
+                        <h4 style="color: #000f27; font-size: 16px; font-weight: 700; margin-top: 0;">4. Bulk Action, Opt-In Auto-Check &amp; Standalone Validator</h4>
                         <p style="font-size: 14px; color: #475569; margin-bottom: 0;">
-                            Select up to 20 invoices in the list view to batch-validate (automatically skipping
-                            already valid ones), or upload any ad-hoc XML/PDF under
+                            Batch-validate up to 20 selected invoices from the list view (skipping already valid ones),
+                            enable opt-in non-blocking validation on invoice post, or check ad-hoc XML/PDF files under
                             <em>Accounting &rarr; Reporting &rarr; eRechnungsAmpel Validator</em>.
                         </p>
                     </div>
@@ -79,16 +87,83 @@
     </div>
 
     <div class="oe_row oe_spaced" style="max-width: 960px; margin: 0 auto 32px;">
+        <div class="col-12" style="background: #ffffff; border: 1px solid #cbd5e1; border-radius: 10px; padding: 22px 24px;">
+            <h3 style="color: #000f27; font-weight: 700; font-size: 20px; margin-top: 0; margin-bottom: 14px;">
+                Quick Setup Guide (3 Steps)
+            </h3>
+            <ol style="font-size: 14.5px; line-height: 1.7; color: #334155; padding-left: 20px; margin-bottom: 14px;">
+                <li>
+                    <strong>Create a Free API Key:</strong> Register at
+                    <code style="overflow-wrap: anywhere;">https://erechnungsampel.de/signup</code> (no credit card required),
+                    open <code style="overflow-wrap: anywhere;">Dashboard &rarr; API-Schl&uuml;ssel</code>
+                    (<code style="overflow-wrap: anywhere;">/dashboard/keys</code>), and generate an <code>era_live_...</code> key.
+                </li>
+                <li>
+                    <strong>Connect in Odoo Accounting:</strong> Open
+                    <em>Accounting &rarr; Configuration &rarr; Settings &rarr; eRechnungsAmpel</em>, paste your API key,
+                    choose report language (<code>de</code> or <code>en</code>), optionally enable <em>Live EU VIES VAT ID check</em>
+                    or enter your <em>Posteingang</em> email address, and click <strong>Test Connection (0 credits)</strong>.
+                </li>
+                <li>
+                    <strong>Validate Invoices &amp; Vendor Bills:</strong> Open any invoice or vendor bill with an XRechnung XML
+                    or ZUGFeRD PDF attached and click <strong>Validate E-Invoice (KoSIT)</strong>, <strong>Readable E-Invoice PDF</strong>,
+                    or <strong>Send to eRechnungsAmpel Inbox</strong>. Or select up to 20 invoices in the list view and run
+                    <em>Action &rarr; eRechnungsAmpel: Validate E-Invoices (KoSIT)</em>.
+                </li>
+            </ol>
+            <h4 style="color: #000f27; font-weight: 700; font-size: 16px; margin: 18px 0 10px;">
+                eRechnungsAmpel API &amp; Inbox Plans (Transparent Monthly Quotas)
+            </h4>
+            <div style="overflow-x: auto; -webkit-overflow-scrolling: touch; width: 100%;">
+            <table style="width: 100%; border-collapse: collapse; font-size: 13.5px; color: #334155;">
+                <thead>
+                    <tr style="background: #f8fafc; border-bottom: 2px solid #cbd5e1;">
+                        <th style="text-align: left; padding: 8px 10px;">Plan</th>
+                        <th style="text-align: left; padding: 8px 10px;">Price (excl. VAT)</th>
+                        <th style="text-align: left; padding: 8px 10px;">Monthly Credits</th>
+                        <th style="text-align: left; padding: 8px 10px;">Active API Keys</th>
+                        <th style="text-align: left; padding: 8px 10px;">Email Inbox (Posteingang)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr style="border-bottom: 1px solid #e2e8f0;">
+                        <td style="padding: 8px 10px;"><strong>Free</strong></td>
+                        <td style="padding: 8px 10px;">0 &euro; / month</td>
+                        <td style="padding: 8px 10px;">50 checks / month</td>
+                        <td style="padding: 8px 10px;">Up to 2 keys</td>
+                        <td style="padding: 8px 10px;">10 invoices / month</td>
+                    </tr>
+                    <tr style="border-bottom: 1px solid #e2e8f0;">
+                        <td style="padding: 8px 10px;"><strong>Starter</strong></td>
+                        <td style="padding: 8px 10px;">9 &euro; / month (7.50 &euro; yearly)</td>
+                        <td style="padding: 8px 10px;">500 credits / month</td>
+                        <td style="padding: 8px 10px;">Up to 5 keys</td>
+                        <td style="padding: 8px 10px;">Included + accounting forwarding (0 extra credits)</td>
+                    </tr>
+                    <tr>
+                        <td style="padding: 8px 10px;"><strong>Pro</strong></td>
+                        <td style="padding: 8px 10px;">29 &euro; / month (24.17 &euro; yearly)</td>
+                        <td style="padding: 8px 10px;">3,000 credits / month</td>
+                        <td style="padding: 8px 10px;">Up to 20 keys</td>
+                        <td style="padding: 8px 10px;">Up to 20 client mailboxes (<em>Mandanten-Postf&auml;cher</em>)</td>
+                    </tr>
+                </tbody>
+            </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="oe_row oe_spaced" style="max-width: 960px; margin: 0 auto 32px;">
         <div class="col-12">
             <h3 style="color: #000f27; font-weight: 700; font-size: 20px; margin-bottom: 12px;">
-                Invoice KoSIT Validation Tab &amp; Rule Findings
+                Invoice KoSIT Validation Tab, 4-Layer Checks &amp; Rule Findings
             </h3>
             <p style="font-size: 14px; color: #475569; margin-bottom: 14px;">
-                Validate any invoice directly from the form header, inspect the KoSIT ruleset version and findings table,
-                and open rule explanations or download a readable PDF.
+                Inspect official KoSIT status, IBAN Mod-97 &amp; EU VIES checks, ZUGFeRD PDF-vs-XML consistency,
+                and violated <code>BR-*</code> / <code>BR-DE-*</code> rules with fix-guide links directly on the invoice.
             </p>
             <img src="screenshot_01_invoice.png"
-                 alt="Odoo Invoice Form with eRechnungsAmpel KoSIT status and findings table"
+                 alt="Odoo Invoice Form with eRechnungsAmpel 4-layer KoSIT status, VIES, IBAN, and rule findings"
                  style="width: 100%; height: auto; border-radius: 10px; border: 1px solid #cbd5e1; display: block;"/>
         </div>
     </div>
@@ -96,14 +171,14 @@
     <div class="oe_row oe_spaced" style="max-width: 960px; margin: 0 auto 32px;">
         <div class="col-12">
             <h3 style="color: #000f27; font-weight: 700; font-size: 20px; margin-bottom: 12px;">
-                Quick Setup in Accounting Settings
+                Quick Setup in Accounting Settings (API Key, VIES &amp; Posteingang)
             </h3>
             <p style="font-size: 14px; color: #475569; margin-bottom: 14px;">
-                Open <em>Accounting &rarr; Configuration &rarr; Settings &rarr; eRechnungsAmpel</em>, paste your API key
-                (included from the Free plan), choose German or English reports, and click <strong>Test Connection (0 credits)</strong>.
+                Configure your API key, live EU VIES toggle, opt-in auto-validation on post, and Email Inbox address
+                under <em>Accounting &rarr; Configuration &rarr; Settings &rarr; eRechnungsAmpel</em>.
             </p>
             <img src="screenshot_02_settings.png"
-                 alt="Odoo Accounting Settings showing eRechnungsAmpel API key and 0-credit connection test"
+                 alt="Odoo Accounting Settings showing eRechnungsAmpel API key, live VIES, Inbox, and 0-credit connection test"
                  style="width: 100%; height: auto; border-radius: 10px; border: 1px solid #cbd5e1; display: block;"/>
         </div>
     </div>
@@ -114,11 +189,11 @@
                 Standalone E-Invoice Validator &amp; Readable PDF Renderer
             </h3>
             <p style="font-size: 14px; color: #475569; margin-bottom: 14px;">
-                Check incoming supplier e-invoices before creating a vendor bill under
+                Verify incoming supplier e-invoices before booking under
                 <em>Accounting &rarr; Reporting &rarr; eRechnungsAmpel Validator</em>.
             </p>
             <img src="screenshot_03_validator.png"
-                 alt="Standalone eRechnungsAmpel KoSIT Validator wizard in Odoo"
+                 alt="Standalone eRechnungsAmpel 4-layer KoSIT Validator wizard in Odoo"
                  style="width: 100%; height: auto; border-radius: 10px; border: 1px solid #cbd5e1; display: block;"/>
         </div>
     </div>
@@ -129,10 +204,10 @@
                 Data Processing, Privacy &amp; Scope
             </h3>
             <ul style="font-size: 14px; line-height: 1.65; color: #475569; padding-left: 20px; margin-bottom: 10px;">
-                <li><strong>Strictly Opt-In:</strong> No invoice data leaves Odoo until an accounting user enters an API key and clicks <em>Validate</em> or <em>Readable PDF</em>.</li>
-                <li><strong>EU Processing &amp; Zero Retention:</strong> Uploaded XML/PDF bytes are sent over HTTPS to <code style="overflow-wrap: anywhere;">https://api.erechnungsampel.de</code> (Frankfurt, Germany), never written to application logs, and deleted within 30 minutes.</li>
-                <li><strong>Scope:</strong> Technical EN 16931 / KoSIT format validation only &mdash; no tax advice and no GoBD archiving service. Tax rates and statutory archiving remain handled by your accounting system and tax advisor.</li>
-                <li><strong>Privacy Policy &amp; Docs:</strong> <code style="overflow-wrap: anywhere;">https://erechnungsampel.de/en/privacy</code> &middot; <code style="overflow-wrap: anywhere;">https://erechnungsampel.de/en/docs</code> &middot; Support: <code style="overflow-wrap: anywhere;">kontakt@erechnungsampel.de</code></li>
+                <li><strong>Strictly Opt-In:</strong> No invoice data leaves Odoo until an accounting user enters an API key and clicks <em>Validate</em>, <em>Readable PDF</em>, or enables opt-in auto-validation / Inbox forwarding.</li>
+                <li><strong>EU Processing &amp; Zero Retention:</strong> Uploaded XML/PDF bytes are sent over HTTPS to <code style="overflow-wrap: anywhere;">https://api.erechnungsampel.de</code> (Frankfurt, Germany), never written to application logs, and deleted within 30 minutes. When opt-in live VIES verification is enabled, only the EU country code and VAT ID are queried against the European Commission VIES service.</li>
+                <li><strong>Scope:</strong> Technical EN 16931 / KoSIT format validation only &mdash; no tax advice and no GoBD archiving service. Tax rates, exemptions, and statutory archiving remain handled by your accounting system and tax advisor.</li>
+                <li><strong>Documentation, Pricing &amp; Privacy:</strong> <code style="overflow-wrap: anywhere;">https://erechnungsampel.de/en/docs</code> &middot; <code style="overflow-wrap: anywhere;">https://erechnungsampel.de/en/pricing</code> &middot; <code style="overflow-wrap: anywhere;">https://erechnungsampel.de/en/privacy</code> &middot; Support: <code style="overflow-wrap: anywhere;">kontakt@erechnungsampel.de</code></li>
             </ul>
         </div>
     </div>
