@@ -7,6 +7,7 @@ from ..services.api_client import (
     ERechnungsAmpelClient,
     ERechnungsAmpelError,
     normalize_inbox_email,
+    validate_base_url,
 )
 
 
@@ -76,7 +77,7 @@ class ResConfigSettings(models.TransientModel):
         for rec in self:
             if rec.erechnungsampel_base_url:
                 try:
-                    rec.erechnungsampel_base_url = ERechnungsAmpelClient._normalize_base_url(
+                    rec.erechnungsampel_base_url = validate_base_url(
                         rec.erechnungsampel_base_url
                     )
                 except ERechnungsAmpelError as exc:
