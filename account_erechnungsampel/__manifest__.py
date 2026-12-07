@@ -10,6 +10,7 @@ Validate outgoing customer invoices and incoming vendor bills (XRechnung 3.0 UBL
 ZUGFeRD / Factur-X PDF/A-3) against the official German KoSIT validator directly inside Odoo.
 
 Key features:
+
 - Layer 1 — Official KoSIT Validator (EN 16931, XRechnung 3.0.2, ZUGFeRD / Factur-X, German BR-DE-* rules)
 - Layer 2 — SEPA IBAN Check (ISO 13616 format & ISO 7064 Mod-97-10 checksum)
 - Layer 3 — EU VAT ID / USt-IdNr. Check (format + opt-in live European Commission VIES verification)
