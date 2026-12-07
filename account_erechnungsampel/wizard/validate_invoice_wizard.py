@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 import base64
 
-from odoo import _, fields, models
+from odoo import _, api, fields, models
 from odoo.exceptions import AccessError, UserError
 
 from ..services.api_client import (
@@ -37,12 +37,26 @@ class ERechnungsAmpelValidateWizard(models.TransientModel):
     _name = "erechnungsampel.validate.wizard"
     _description = "eRechnungsAmpel Standalone KoSIT Validator & PDF Renderer"
 
+    @api.model
+    def _default_check_vies(self):
+        val = (
+            self.env["ir.config_parameter"]
+            .sudo()
+            .get_param("account_erechnungsampel.check_vies", "False")
+        )
+        return str(val or "").strip().lower() in ("1", "true", "yes", "on")
+
     file_data = fields.Binary(
         string="E-Invoice File (XML or PDF)",
         attachment=False,
         help="Upload an XRechnung XML (UBL/CII) or ZUGFeRD / Factur-X PDF file (max. 10 MiB).",
     )
     file_name = fields.Char(string="Filename")
+    check_vies = fields.Boolean(
+        string="Check EU VAT ID live via VIES",
+        default=_default_check_vies,
+        help="Opt-in: additionally verify seller and buyer EU VAT IDs live against the EU VIES registry.",
+    )
 
     status = fields.Selection(
         selection=[
@@ -60,6 +74,10 @@ class ERechnungsAmpelValidateWizard(models.TransientModel):
     rules_version = fields.Char(string="KoSIT Ruleset", readonly=True)
     duration_ms = fields.Integer(string="Duration (ms)", readonly=True)
     request_id = fields.Char(string="Request ID", readonly=True)
+
+    iban_check = fields.Char(string="IBAN Check (Mod-97)", readonly=True)
+    vies_check = fields.Char(string="EU VAT ID / VIES Check", readonly=True)
+    visual_check = fields.Char(string="ZUGFeRD Visual Check", readonly=True)
 
     invoice_number = fields.Char(string="Invoice Number", readonly=True)
     issue_date = fields.Char(string="Issue Date", readonly=True)
@@ -97,16 +115,21 @@ class ERechnungsAmpelValidateWizard(models.TransientModel):
         return self.file_name or "invoice.xml", base64.b64decode(self.file_data)
 
     def action_validate(self):
-        """Runs live official KoSIT validation on the uploaded file."""
+        """Runs live official 4-layer KoSIT validation on the uploaded file."""
         self.ensure_one()
         client = self._get_client()
         filename, payload = self._read_uploaded_bytes()
         try:
-            report = client.validate_invoice(payload, filename=filename)
+            report = client.validate_invoice(
+                payload,
+                filename=filename,
+                check_vies=bool(self.check_vies),
+            )
         except ERechnungsAmpelError as exc:
             raise UserError(str(exc)) from exc
 
         summary = extract_invoice_summary(report.get("invoice"))
+        checks = report.get("checks") or {}
 
         finding_cmds = [(5, 0, 0)]
         for item in report["violations"]:
@@ -132,6 +155,9 @@ class ERechnungsAmpelValidateWizard(models.TransientModel):
                 "rules_version": report["rules_version"],
                 "duration_ms": report["duration_ms"],
                 "request_id": report["request_id"],
+                "iban_check": checks.get("iban_summary") or False,
+                "vies_check": checks.get("vies_summary") or False,
+                "visual_check": checks.get("visual_summary") or False,
                 "invoice_number": summary["number"],
                 "issue_date": summary["issue_date"],
                 "seller_name": summary["seller_name"],

@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: https://erechnungsampel.de\n"
-"POT-Creation-Date: 2026-12-07 02:20+0000\n"
-"PO-Revision-Date: 2026-12-07 02:20+0000\n"
+"POT-Creation-Date: 2026-12-07 03:35+0000\n"
+"PO-Revision-Date: 2026-12-07 03:35+0000\n"
 "Last-Translator: eRechnungsAmpel <kontakt@erechnungsampel.de>\n"
 "Language-Team: German <kontakt@erechnungsampel.de>\n"
 "Language: de\n"
@@ -42,6 +42,21 @@ msgid "Red (Errors)"
 msgstr "Rot (Fehler)"
 
 #. module: account_erechnungsampel
+#: model:ir.model.fields,field_description:account_erechnungsampel.field_account_move__erechnungsampel_iban_check
+msgid "IBAN Check (Mod-97)"
+msgstr "IBAN-Prüfung (Mod-97)"
+
+#. module: account_erechnungsampel
+#: model:ir.model.fields,field_description:account_erechnungsampel.field_account_move__erechnungsampel_vies_check
+msgid "EU VAT ID / VIES Check"
+msgstr "EU-USt-IdNr. / VIES-Prüfung"
+
+#. module: account_erechnungsampel
+#: model:ir.model.fields,field_description:account_erechnungsampel.field_account_move__erechnungsampel_visual_check
+msgid "ZUGFeRD Visual Check (PDF vs. XML)"
+msgstr "ZUGFeRD-Sichtbild-Abgleich (PDF vs. XML)"
+
+#. module: account_erechnungsampel
 #: model_terms:ir.ui.view,arch_db:account_erechnungsampel.view_move_form_erechnungsampel
 msgid "Validate E-Invoice (KoSIT)"
 msgstr "E-Rechnung prüfen (KoSIT)"
@@ -60,6 +75,11 @@ msgstr "Mit KoSIT prüfen"
 #: model_terms:ir.ui.view,arch_db:account_erechnungsampel.view_move_form_erechnungsampel
 msgid "Download Readable PDF"
 msgstr "Lesbares PDF herunterladen"
+
+#. module: account_erechnungsampel
+#: model_terms:ir.ui.view,arch_db:account_erechnungsampel.view_move_form_erechnungsampel
+msgid "Send to eRechnungsAmpel Inbox"
+msgstr "An eRechnungsAmpel-Posteingang senden"
 
 #. module: account_erechnungsampel
 #: model_terms:ir.ui.view,arch_db:account_erechnungsampel.view_move_form_erechnungsampel
@@ -98,8 +118,8 @@ msgstr "Offizielle KoSIT-Prüfung"
 
 #. module: account_erechnungsampel
 #: model_terms:ir.ui.view,arch_db:account_erechnungsampel.view_move_form_erechnungsampel
-msgid "Audit Metadata"
-msgstr "Prüfmetadaten"
+msgid "4-Layer Checks & Metadata"
+msgstr "4-Schichten-Prüfung & Metadaten"
 
 #. module: account_erechnungsampel
 #: model_terms:ir.ui.view,arch_db:account_erechnungsampel.view_move_form_erechnungsampel
@@ -143,6 +163,21 @@ msgstr "Sprache für Bericht & PDF"
 
 #. module: account_erechnungsampel
 #: model_terms:ir.ui.view,arch_db:account_erechnungsampel.res_config_settings_view_form_erechnungsampel
+msgid "Live EU VIES VAT ID Check (USt-IdNr.)"
+msgstr "EU-USt-IdNr. live über VIES prüfen"
+
+#. module: account_erechnungsampel
+#: model_terms:ir.ui.view,arch_db:account_erechnungsampel.res_config_settings_view_form_erechnungsampel
+msgid "Auto-Validate E-Invoices on Post (Opt-In)"
+msgstr "E-Rechnungen beim Buchen automatisch prüfen (Opt-in)"
+
+#. module: account_erechnungsampel
+#: model_terms:ir.ui.view,arch_db:account_erechnungsampel.res_config_settings_view_form_erechnungsampel
+msgid "eRechnungsAmpel Inbox Address (Posteingang)"
+msgstr "eRechnungsAmpel-Posteingangsadresse"
+
+#. module: account_erechnungsampel
+#: model_terms:ir.ui.view,arch_db:account_erechnungsampel.res_config_settings_view_form_erechnungsampel
 msgid "API Base URL"
 msgstr "API-Basis-URL"
 
@@ -150,6 +185,11 @@ msgstr "API-Basis-URL"
 #: model_terms:ir.ui.view,arch_db:account_erechnungsampel.res_config_settings_view_form_erechnungsampel
 msgid "Invoice Chatter Summary"
 msgstr "Prüfnotiz im Rechnungs-Chatter"
+
+#. module: account_erechnungsampel
+#: model:ir.model.fields,field_description:account_erechnungsampel.field_erechnungsampel_validate_wizard__check_vies
+msgid "Check EU VAT ID live via VIES"
+msgstr "EU-USt-IdNr. zusätzlich live über VIES prüfen"
 
 #. module: account_erechnungsampel
 #: code:addons/account_erechnungsampel/models/res_config_settings.py
@@ -195,6 +235,16 @@ msgstr "KoSIT-Sammelprüfung abgeschlossen: %(ok)d gültig, %(fail)d fehlgeschla
 #: code:addons/account_erechnungsampel/models/account_move.py
 msgid "Batch limit is %(limit)d invoices per run (%(extra)d not processed yet)."
 msgstr "Das Stapellimit beträgt %(limit)d Rechnungen pro Durchlauf (%(extra)d noch nicht verarbeitet)."
+
+#. module: account_erechnungsampel
+#: code:addons/account_erechnungsampel/models/account_move.py
+msgid "Sent to eRechnungsAmpel Inbox"
+msgstr "An eRechnungsAmpel-Posteingang gesendet"
+
+#. module: account_erechnungsampel
+#: code:addons/account_erechnungsampel/models/account_move.py
+msgid "No eRechnungsAmpel Inbox address configured. Copy your address from erechnungsampel.de/dashboard/inbox into Accounting -> Configuration -> Settings -> eRechnungsAmpel."
+msgstr "Keine eRechnungsAmpel-Posteingangsadresse hinterlegt. Kopieren Sie Ihre Adresse aus erechnungsampel.de/dashboard/inbox in Buchhaltung -> Konfiguration -> Einstellungen -> eRechnungsAmpel."
 
 #. module: account_erechnungsampel
 #: code:addons/account_erechnungsampel/wizard/validate_invoice_wizard.py
