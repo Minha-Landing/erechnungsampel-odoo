@@ -87,6 +87,10 @@ jobs:
       - name: Install account_erechnungsampel & run TransactionCase suite in real Odoo
         run: |
           docker run --rm --network host \
+            -e HOST=127.0.0.1 \
+            -e PORT=5432 \
+            -e USER=odoo \
+            -e PASSWORD=odoo \
             -v "${GITHUB_WORKSPACE}/account_erechnungsampel:/mnt/extra-addons/account_erechnungsampel:ro" \
             "${{ steps.target.outputs.image }}" \
             odoo \
