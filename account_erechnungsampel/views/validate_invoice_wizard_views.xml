@@ -9,10 +9,10 @@
                     <div class="o_era_settings_hero mb16">
                         <div class="o_era_settings_hero_brand">
                             <span class="o_era_settings_hero_title">eRechnungsAmpel</span>
-                            <span class="o_era_settings_hero_tag">for Odoo · KoSIT Validator</span>
+                            <span class="o_era_settings_hero_tag">KoSIT · VIES · IBAN · Visual Check</span>
                             <p class="o_era_settings_hero_sub">
                                 Upload any incoming or outgoing XRechnung XML (UBL/CII) or ZUGFeRD / Factur-X PDF (max. 10 MiB)
-                                to validate against official KoSIT rules or download a readable PDF.
+                                for 4-layer official KoSIT validation or readable PDF rendering.
                             </p>
                         </div>
                         <div class="o_era_settings_hero_cta">
@@ -29,8 +29,9 @@
                         <group string="Upload E-Invoice">
                             <field name="file_name" invisible="1"/>
                             <field name="file_data" filename="file_name" widget="binary"/>
+                            <field name="check_vies"/>
                         </group>
-                        <group string="Result" invisible="status == 'none'">
+                        <group string="4-Layer Validation Result" invisible="status == 'none'">
                             <field name="status"
                                    widget="badge"
                                    decoration-success="status == 'green'"
@@ -39,6 +40,9 @@
                             <field name="detected_format"/>
                             <field name="detected_profile"/>
                             <field name="rules_version"/>
+                            <field name="iban_check" invisible="not iban_check"/>
+                            <field name="vies_check" invisible="not vies_check"/>
+                            <field name="visual_check" invisible="not visual_check"/>
                             <field name="duration_ms"/>
                         </group>
                     </group>

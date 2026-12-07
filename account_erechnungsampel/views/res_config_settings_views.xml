@@ -10,11 +10,12 @@
                     <div class="col-12 o_era_settings_hero">
                         <div class="o_era_settings_hero_brand">
                             <span class="o_era_settings_hero_title">eRechnungsAmpel</span>
-                            <span class="o_era_settings_hero_tag">KoSIT · EN 16931</span>
+                            <span class="o_era_settings_hero_tag">KoSIT · VIES · IBAN · EN 16931</span>
                             <p class="o_era_settings_hero_sub">
-                                Official KoSIT validation for XRechnung 3.0 &amp; ZUGFeRD / Factur-X and readable PDF rendering.
-                                Included from the Free plan (50 checks/month, up to 2 keys, no credit card).
-                                Invoice files are processed in Frankfurt and deleted within 30 minutes.
+                                Official 4-layer validation (KoSIT, SEPA IBAN, EU VIES VAT ID, ZUGFeRD visual check),
+                                readable PDF rendering, and Email Inbox (Posteingang) forwarding.
+                                Included from the Free plan (50 checks/month, 10 inbox/month, up to 2 keys, no credit card).
+                                Processed in Frankfurt and deleted within 30 minutes.
                             </p>
                         </div>
                         <div class="o_era_settings_hero_cta">
@@ -45,16 +46,34 @@
                         <field name="erechnungsampel_language"/>
                     </setting>
 
-                    <setting id="erechnungsampel_base_url_setting"
-                             string="API Base URL"
-                             help="Default: https://api.erechnungsampel.de (server in Frankfurt, Germany).">
-                        <field name="erechnungsampel_base_url" placeholder="https://api.erechnungsampel.de"/>
+                    <setting id="erechnungsampel_vies_setting"
+                             string="Live EU VIES VAT ID Check (USt-IdNr.)"
+                             help="Opt-in: additionally verify seller and buyer EU VAT IDs live via the European Commission VIES service (only country code and VAT ID leave the server).">
+                        <field name="erechnungsampel_check_vies"/>
+                    </setting>
+
+                    <setting id="erechnungsampel_auto_validate_setting"
+                             string="Auto-Validate E-Invoices on Post (Opt-In)"
+                             help="Automatically validate posted invoices/bills that already have an XML or ZUGFeRD attachment (1 credit per check; never blocks posting on network errors).">
+                        <field name="erechnungsampel_auto_validate_on_post"/>
+                    </setting>
+
+                    <setting id="erechnungsampel_inbox_setting"
+                             string="eRechnungsAmpel Inbox Address (Posteingang)"
+                             help="Optional: copy your personal inbox address from erechnungsampel.de/dashboard/inbox to forward Odoo e-invoices for history and accounting/DATEV forwarding.">
+                        <field name="erechnungsampel_inbox_email" placeholder="example@eingang.erechnungsampel.de"/>
                     </setting>
 
                     <setting id="erechnungsampel_chatter_setting"
                              string="Invoice Chatter Summary"
                              help="Log the KoSIT traffic light and ruleset version on the invoice chatter (never logs invoice content). Format validation only — no tax advice.">
                         <field name="erechnungsampel_post_chatter"/>
+                    </setting>
+
+                    <setting id="erechnungsampel_base_url_setting"
+                             string="API Base URL"
+                             help="Default: https://api.erechnungsampel.de (server in Frankfurt, Germany).">
+                        <field name="erechnungsampel_base_url" placeholder="https://api.erechnungsampel.de"/>
                     </setting>
                 </block>
             </xpath>

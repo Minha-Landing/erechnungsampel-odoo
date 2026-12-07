@@ -6,6 +6,7 @@ from ..services.api_client import (
     DEFAULT_BASE_URL,
     ERechnungsAmpelClient,
     ERechnungsAmpelError,
+    normalize_inbox_email,
 )
 
 
@@ -37,17 +38,61 @@ class ResConfigSettings(models.TransientModel):
         default="de",
         help="Language for KoSIT rule explanations and rendered readable PDFs.",
     )
+    erechnungsampel_check_vies = fields.Boolean(
+        string="Live EU VIES VAT ID check (USt-IdNr.)",
+        config_parameter="account_erechnungsampel.check_vies",
+        default=False,
+        help=(
+            "Opt-in: additionally verify seller and buyer EU VAT IDs live against the "
+            "European Commission VIES registry (only country code and VAT number are sent to VIES)."
+        ),
+    )
+    erechnungsampel_auto_validate_on_post = fields.Boolean(
+        string="Auto-validate e-invoices on post (opt-in)",
+        config_parameter="account_erechnungsampel.auto_validate_on_post",
+        default=False,
+        help=(
+            "Opt-in: automatically run KoSIT validation when posting an invoice or vendor bill "
+            "that already has an XRechnung XML or ZUGFeRD PDF attached (consumes 1 credit; never blocks posting on network errors)."
+        ),
+    )
     erechnungsampel_post_chatter = fields.Boolean(
         string="Log validation summary in invoice chatter",
         config_parameter="account_erechnungsampel.post_chatter",
         default=True,
         help="Posts the KoSIT traffic light and ruleset version in the invoice chatter (never logs invoice content).",
     )
+    erechnungsampel_inbox_email = fields.Char(
+        string="eRechnungsAmpel Inbox Address (Posteingang)",
+        config_parameter="account_erechnungsampel.inbox_email",
+        help=(
+            "Optional: your personal inbox address from erechnungsampel.de/dashboard/inbox "
+            "(e.g. abc123@eingang.erechnungsampel.de) to forward Odoo e-invoices for automated "
+            "checking and accounting/DATEV forwarding."
+        ),
+    )
+
+    def set_values(self):
+        for rec in self:
+            if rec.erechnungsampel_base_url:
+                try:
+                    rec.erechnungsampel_base_url = ERechnungsAmpelClient._normalize_base_url(
+                        rec.erechnungsampel_base_url
+                    )
+                except ERechnungsAmpelError as exc:
+                    raise UserError(str(exc)) from exc
+            if rec.erechnungsampel_inbox_email:
+                try:
+                    rec.erechnungsampel_inbox_email = normalize_inbox_email(
+                        rec.erechnungsampel_inbox_email
+                    )
+                except ERechnungsAmpelError as exc:
+                    raise UserError(str(exc)) from exc
+        return super().set_values()
 
     def action_erechnungsampel_test_connection(self):
         """Tests the configured API key via GET /v1/account (consumes 0 credits)."""
         self.ensure_one()
-        # Persist current settings values before running the connection check if key is entered.
         api_key = (self.erechnungsampel_api_key or "").strip()
         if not api_key:
             api_key = (

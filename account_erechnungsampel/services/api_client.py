@@ -160,6 +160,99 @@ def extract_invoice_summary(invoice: Any) -> dict[str, str]:
     }
 
 
+def extract_checks_summary(checks: Any) -> dict[str, str]:
+    """
+    Normalizes the 4-layer `checks` object from /v1/validate:
+    - IBAN check (ISO 13616 + Mod-97-10)
+    - EU VAT ID / VIES check (seller & buyer)
+    - ZUGFeRD Visual PDF-vs-XML consistency check (Sichtbild-Abgleich)
+    """
+    out = {
+        "iban_status": "",
+        "iban_summary": "",
+        "vies_status": "",
+        "vies_summary": "",
+        "visual_status": "",
+        "visual_summary": "",
+    }
+    if not isinstance(checks, dict):
+        return out
+
+    # Layer 2: IBAN check
+    iban = checks.get("iban")
+    if isinstance(iban, dict):
+        st = str(iban.get("status") or "").strip().lower()
+        val = str(iban.get("iban") or "").strip()
+        if st:
+            out["iban_status"] = st
+            masked = f"{val[:4]}…{val[-4:]}" if len(val) > 10 else val
+            out["iban_summary"] = f"{st} ({masked})" if masked else st
+
+    # Layer 3: EU VAT ID / VIES checks
+    vat_ids = checks.get("vat_ids")
+    if isinstance(vat_ids, list) and vat_ids:
+        parts = []
+        statuses = []
+        for entry in vat_ids:
+            if not isinstance(entry, dict):
+                continue
+            role = str(entry.get("role") or "").strip()
+            vid = str(entry.get("vat_id") or "").strip()
+            st = str(entry.get("status") or "").strip().lower()
+            if st:
+                statuses.append(st)
+            if vid and st:
+                label = f"{role}: {vid} ({st})" if role else f"{vid} ({st})"
+                parts.append(label)
+        if any(s in ("invalid", "invalid_format") for s in statuses):
+            out["vies_status"] = "invalid"
+        elif any(s == "valid" for s in statuses):
+            out["vies_status"] = "valid"
+        elif any(s == "unavailable" for s in statuses):
+            out["vies_status"] = "unavailable"
+        elif any(s == "format_valid" for s in statuses):
+            out["vies_status"] = "format_valid"
+        elif statuses:
+            out["vies_status"] = statuses[0]
+        out["vies_summary"] = " · ".join(parts)
+
+    # Layer 4: ZUGFeRD Visual PDF-vs-XML check
+    visual = checks.get("visual")
+    if isinstance(visual, dict):
+        vst = str(visual.get("status") or "").strip().lower()
+        fields_list = visual.get("fields")
+        mismatches = []
+        if isinstance(fields_list, list):
+            for f in fields_list:
+                if isinstance(f, dict) and str(f.get("status") or "").lower() not in ("match", "ok", "matched"):
+                    name = str(f.get("bt") or f.get("field") or "").strip()
+                    if name:
+                        mismatches.append(name)
+        out["visual_status"] = vst
+        if mismatches:
+            out["visual_summary"] = f"{vst} (diff: {', '.join(mismatches)})"
+        elif vst:
+            out["visual_summary"] = vst
+
+    return out
+
+
+_EMAIL_SIMPLE_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
+
+
+def normalize_inbox_email(raw: str | None) -> str:
+    """Validates and normalizes a configured eRechnungsAmpel Inbox email address."""
+    val = (raw or "").strip().lower()
+    if not val:
+        return ""
+    if not _EMAIL_SIMPLE_RE.match(val):
+        raise ERechnungsAmpelError(
+            "Invalid eRechnungsAmpel Inbox email address. Expected format: <address>@eingang.erechnungsampel.de.",
+            code="invalid_inbox_email",
+        )
+    return val
+
+
 def parse_rfc9457_error(
     status_code: int,
     raw_body: bytes | str,
@@ -328,15 +421,25 @@ class ERechnungsAmpelClient:
             )
         return data
 
-    def validate_invoice(self, payload: bytes, filename: str = "") -> dict[str, Any]:
+    def validate_invoice(
+        self,
+        payload: bytes,
+        filename: str = "",
+        *,
+        check_vies: bool = False,
+    ) -> dict[str, Any]:
         """
         Calls POST /v1/validate with raw XML or PDF bytes and returns a normalized
-        validation report dictionary. Never marks a rejected ('red') invoice as valid.
+        4-layer validation report (KoSIT + IBAN + EU VAT/VIES + ZUGFeRD Visual check).
+        Never marks a rejected ('red') invoice as valid.
         """
         media_type = detect_media_type(payload, filename=filename)
         headers = self._base_headers("application/json")
         headers["Content-Type"] = media_type
         url = f"{self.base_url}/v1/validate"
+        if check_vies:
+            headers["X-Erechnung-Check-Vies"] = "1"
+            url = f"{url}?check_vies=true"
 
         try:
             resp = self._session.post(
@@ -401,6 +504,7 @@ class ERechnungsAmpelClient:
 
         req_id = str(raw.get("request_id") or resp.headers.get("X-Request-Id") or "").strip()
         invoice = raw.get("invoice") if isinstance(raw.get("invoice"), dict) else {}
+        checks_summary = extract_checks_summary(raw.get("checks"))
 
         return {
             "traffic_light": traffic_light,
@@ -413,6 +517,7 @@ class ERechnungsAmpelClient:
             "warning_count": warning_count,
             "violations": normalized_findings,
             "invoice": invoice,
+            "checks": checks_summary,
         }
 
     def visualize_invoice(self, payload: bytes, filename: str = "") -> dict[str, Any]:

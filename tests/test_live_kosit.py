@@ -43,13 +43,20 @@ class TestLiveKoSIT(unittest.TestCase):
 
     def test_02_validate_green_and_red_live(self):
         if GREEN_XML.exists():
-            green = self.client.validate_invoice(GREEN_XML.read_bytes(), filename=GREEN_XML.name)
+            green = self.client.validate_invoice(
+                GREEN_XML.read_bytes(),
+                filename=GREEN_XML.name,
+                check_vies=True,
+            )
             self.assertEqual(green["traffic_light"], "green")
             self.assertEqual(green["error_count"], 0)
             summary = api_client.extract_invoice_summary(green["invoice"])
             self.assertEqual(summary["number"], "RE-2026-0101")
             self.assertEqual(summary["seller_name"], "Muster Software GmbH")
             self.assertEqual(summary["gross_total"], "1642.20 EUR")
+            # 4-layer checks: IBAN + VAT ID / VIES returned by live production API!
+            self.assertEqual(green["checks"]["iban_status"], "valid")
+            self.assertTrue(green["checks"]["vies_summary"])
 
         if RED_XML.exists():
             red = self.client.validate_invoice(RED_XML.read_bytes(), filename=RED_XML.name)

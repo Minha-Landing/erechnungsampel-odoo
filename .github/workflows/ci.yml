@@ -6,7 +6,8 @@ on:
   pull_request:
 
 jobs:
-  validate:
+  static-and-unit:
+    name: Static, Manifest, XML & Unit Tests
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -30,6 +31,7 @@ jobs:
           manifest_path = pathlib.Path("account_erechnungsampel/__manifest__.py")
           manifest = ast.literal_eval(manifest_path.read_text("utf-8"))
           assert len(manifest["name"]) <= 25, f"Odoo Apps Store name exceeds 25 chars: {manifest['name']}"
+          assert manifest["author"] == "eRechnungsAmpel", f"Unexpected author: {manifest['author']}"
           assert manifest["license"] == "LGPL-3"
           assert "price" not in manifest, "Free module must not set price"
           for rel in manifest["data"]:
@@ -46,5 +48,56 @@ jobs:
           print("Manifest, XML, and PNG checks PASSED!")
           PY
 
-      - name: Run unit tests
+      - name: Run pure-Python unit tests
         run: python3 -m unittest discover -s tests -p "test_api_client.py" -v
+
+  odoo-runtime:
+    name: Real Odoo Runtime Install & ORM Tests
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: odoo
+          POSTGRES_PASSWORD: odoo
+          POSTGRES_DB: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Resolve target Odoo Docker image for branch
+        id: target
+        run: |
+          BRANCH="${GITHUB_BASE_REF:-$GITHUB_REF_NAME}"
+          case "$BRANCH" in
+            17.0) IMG="odoo:17.0" ;;
+            19.0) IMG="odoo:19.0" ;;
+            *)    IMG="odoo:18.0" ;;
+          esac
+          echo "image=${IMG}" >> "$GITHUB_OUTPUT"
+          echo "Testing branch ${BRANCH} against real ${IMG}"
+
+      - name: Install account_erechnungsampel & run TransactionCase suite in real Odoo
+        run: |
+          docker run --rm --network host \
+            -v "${GITHUB_WORKSPACE}/account_erechnungsampel:/mnt/extra-addons/account_erechnungsampel:ro" \
+            "${{ steps.target.outputs.image }}" \
+            odoo \
+              --db_host=127.0.0.1 \
+              --db_port=5432 \
+              --db_user=odoo \
+              --db_password=odoo \
+              -d odoo_ci_test \
+              -i account_erechnungsampel \
+              --without-demo=all \
+              --test-enable \
+              --test-tags /account_erechnungsampel \
+              --stop-after-init \
+              --log-level=test

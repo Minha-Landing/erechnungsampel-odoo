@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
 import base64
+import logging
 
 from markupsafe import escape
 
@@ -10,11 +11,18 @@ from ..services.api_client import (
     DEFAULT_BASE_URL,
     ERechnungsAmpelClient,
     ERechnungsAmpelError,
+    normalize_inbox_email,
     select_best_einvoice_attachment,
 )
 
+_logger = logging.getLogger(__name__)
+
 INVOICE_MOVE_TYPES = ("out_invoice", "out_refund", "in_invoice", "in_refund")
 BULK_BATCH_LIMIT = 20
+
+
+def _param_is_truthy(val) -> bool:
+    return str(val or "").strip().lower() in ("1", "true", "yes", "on")
 
 
 class AccountMove(models.Model):
@@ -80,6 +88,21 @@ class AccountMove(models.Model):
         copy=False,
         readonly=True,
     )
+    erechnungsampel_iban_check = fields.Char(
+        string="IBAN Check (Mod-97)",
+        copy=False,
+        readonly=True,
+    )
+    erechnungsampel_vies_check = fields.Char(
+        string="EU VAT ID / VIES Check",
+        copy=False,
+        readonly=True,
+    )
+    erechnungsampel_visual_check = fields.Char(
+        string="ZUGFeRD Visual Check (PDF vs. XML)",
+        copy=False,
+        readonly=True,
+    )
     erechnungsampel_last_error = fields.Text(
         string="Last Validation Notice",
         copy=False,
@@ -109,6 +132,14 @@ class AccountMove(models.Model):
             base_url=base_url,
             language=language,
         )
+
+    def _erechnungsampel_want_vies(self) -> bool:
+        val = (
+            self.env["ir.config_parameter"]
+            .sudo()
+            .get_param("account_erechnungsampel.check_vies", "False")
+        )
+        return _param_is_truthy(val)
 
     def _erechnungsampel_find_attachment(self):
         """Locates the best XML or ZUGFeRD/Factur-X PDF attachment on this move."""
@@ -187,11 +218,13 @@ class AccountMove(models.Model):
             raw = base64.b64decode(attachment.datas)
         return attachment.name or f"invoice_{self.id}.xml", bytes(raw or b"")
 
-    def _erechnungsampel_validate_single(self, client):
-        """Runs KoSIT validation for a single move and persists traffic light & findings."""
+    def _erechnungsampel_validate_single(self, client, check_vies=None):
+        """Runs 4-layer KoSIT validation for a single move and persists results & findings."""
         self.ensure_one()
         filename, payload = self._erechnungsampel_read_attachment_bytes()
-        report = client.validate_invoice(payload, filename=filename)
+        want_vies = self._erechnungsampel_want_vies() if check_vies is None else bool(check_vies)
+        report = client.validate_invoice(payload, filename=filename, check_vies=want_vies)
+        checks = report.get("checks") or {}
 
         finding_cmds = [(5, 0, 0)]
         for item in report["violations"]:
@@ -221,6 +254,9 @@ class AccountMove(models.Model):
                 "erechnungsampel_filename": filename,
                 "erechnungsampel_error_count": report["error_count"],
                 "erechnungsampel_warning_count": report["warning_count"],
+                "erechnungsampel_iban_check": checks.get("iban_summary") or False,
+                "erechnungsampel_vies_check": checks.get("vies_summary") or False,
+                "erechnungsampel_visual_check": checks.get("visual_summary") or False,
                 "erechnungsampel_last_error": False,
                 "erechnungsampel_finding_ids": finding_cmds,
             }
@@ -257,6 +293,36 @@ class AccountMove(models.Model):
             self.message_post(body=escape(note))
 
         return report
+
+    def action_post(self):
+        """Opt-in non-blocking KoSIT validation on post when enabled in Settings."""
+        res = super().action_post()
+        icp = self.env["ir.config_parameter"].sudo()
+        if not _param_is_truthy(icp.get_param("account_erechnungsampel.auto_validate_on_post", "False")):
+            return res
+
+        client = self._erechnungsampel_get_client()
+        if not client.api_key:
+            return res
+
+        for move in self.filtered(lambda m: m.move_type in INVOICE_MOVE_TYPES):
+            if move.erechnungsampel_status in ("green", "yellow"):
+                continue
+            if not move._erechnungsampel_find_attachment():
+                continue
+            try:
+                move._erechnungsampel_validate_single(client)
+            except ERechnungsAmpelError as exc:
+                # Never block posting accounting entries due to a transient API error.
+                _logger.warning(
+                    "eRechnungsAmpel auto-validate skipped for move %s: %s",
+                    move.id,
+                    exc.code or "error",
+                )
+                move.write({"erechnungsampel_last_error": str(exc)})
+                if exc.status_code in (401, 402):
+                    break
+        return res
 
     def action_erechnungsampel_validate(self):
         """Validates the attached e-invoice against the official KoSIT validator."""
@@ -310,7 +376,6 @@ class AccountMove(models.Model):
             raise UserError(_("Select at least one invoice, vendor bill, or credit note."))
 
         client = self._erechnungsampel_get_client()
-        # Fail fast if no API key is configured before iterating records.
         if not client.api_key:
             raise UserError(
                 _(
@@ -339,7 +404,6 @@ class AccountMove(models.Model):
             except ERechnungsAmpelError as exc:
                 move.write({"erechnungsampel_last_error": str(exc)})
                 fail_count += 1
-                # Stop early on exhausted balance or invalid credentials so we don't repeat failures.
                 if exc.status_code in (401, 402):
                     break
 
@@ -410,4 +474,94 @@ class AccountMove(models.Model):
             "type": "ir.actions.act_url",
             "url": f"/web/content/{attachment.id}?download=true",
             "target": "self",
+        }
+
+    def action_erechnungsampel_send_to_inbox(self):
+        """Forwards the attached e-invoice to the configured eRechnungsAmpel Inbox (Posteingang)."""
+        self._erechnungsampel_check_access()
+        self.ensure_one()
+        if self.move_type not in INVOICE_MOVE_TYPES:
+            raise UserError(
+                _("Inbox forwarding is available for customer invoices, vendor bills, and credit notes.")
+            )
+
+        raw_inbox = (
+            self.env["ir.config_parameter"]
+            .sudo()
+            .get_param("account_erechnungsampel.inbox_email", "")
+        )
+        try:
+            inbox_email = normalize_inbox_email(raw_inbox)
+        except ERechnungsAmpelError as exc:
+            raise UserError(str(exc)) from exc
+
+        if not inbox_email:
+            raise UserError(
+                _(
+                    "No eRechnungsAmpel Inbox address configured. Copy your address from "
+                    "erechnungsampel.de/dashboard/inbox into Accounting -> Configuration -> Settings -> eRechnungsAmpel."
+                )
+            )
+
+        attachment = self._erechnungsampel_find_attachment()
+        if not attachment:
+            raise UserError(
+                _(
+                    "No XRechnung XML or ZUGFeRD / Factur-X PDF attachment found on invoice %(name)s.",
+                    name=self.name or str(self.id),
+                )
+            )
+
+        mail_vals = {
+            "subject": _("Odoo E-Invoice: %(name)s", name=self.name or str(self.id)),
+            "email_to": inbox_email,
+            "body_html": _(
+                "<p>E-invoice %(file)s forwarded from Odoo (%(move)s).</p>",
+                file=escape(attachment.name or ""),
+                move=escape(self.name or str(self.id)),
+            ),
+            "attachment_ids": [(4, attachment.id)],
+            "auto_delete": True,
+        }
+        email_from = self.company_id.email or self.env.user.email_formatted
+        if email_from:
+            mail_vals["email_from"] = email_from
+
+        mail = self.env["mail.mail"].create(mail_vals)
+        try:
+            mail.send(raise_exception=True)
+        except Exception as exc:
+            raise UserError(
+                _(
+                    "Could not send %(file)s to %(inbox)s. Please verify your Odoo Outgoing Mail Server "
+                    "configuration (Settings -> Technical -> Outgoing Mail Servers). Details: %(err)s",
+                    file=attachment.name or "",
+                    inbox=inbox_email,
+                    err=str(exc),
+                )
+            ) from exc
+
+        self.message_post(
+            body=escape(
+                _(
+                    "eRechnungsAmpel: E-invoice %(file)s queued for Inbox %(inbox)s.",
+                    file=attachment.name or "",
+                    inbox=inbox_email,
+                )
+            )
+        )
+
+        return {
+            "type": "ir.actions.client",
+            "tag": "display_notification",
+            "params": {
+                "title": _("Sent to eRechnungsAmpel Inbox"),
+                "message": _(
+                    "Queued %(file)s for %(inbox)s.",
+                    file=attachment.name or "",
+                    inbox=inbox_email,
+                ),
+                "type": "success",
+                "sticky": False,
+            },
         }

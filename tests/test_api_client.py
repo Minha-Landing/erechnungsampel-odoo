@@ -194,6 +194,46 @@ class TestApiClient(unittest.TestCase):
             bad_client.visualize_invoice(b'<?xml version="1.0"?><Invoice/>', filename="RE-42.xml")
         self.assertEqual(ctx.exception.code, "invalid_pdf")
 
+    def test_extract_checks_summary_and_vies_header(self):
+        checks = api_client.extract_checks_summary(
+            {
+                "iban": {"iban": "DE02120300000000202051", "country": "DE", "status": "valid"},
+                "vat_ids": [
+                    {"role": "seller", "vat_id": "DE123456789", "status": "valid"},
+                    {"role": "buyer", "vat_id": "DE987654321", "status": "invalid"},
+                ],
+                "visual": {
+                    "status": "mismatch",
+                    "fields": [{"field": "total", "bt": "BT-112", "status": "mismatch"}],
+                },
+            }
+        )
+        self.assertEqual(checks["iban_status"], "valid")
+        self.assertIn("DE02…2051", checks["iban_summary"])
+        self.assertEqual(checks["vies_status"], "invalid")
+        self.assertIn("seller: DE123456789 (valid)", checks["vies_summary"])
+        self.assertIn("buyer: DE987654321 (invalid)", checks["vies_summary"])
+        self.assertEqual(checks["visual_status"], "mismatch")
+        self.assertIn("BT-112", checks["visual_summary"])
+
+        session = _DummySession(
+            _DummyResponse(200, b'{"traffic_light":"green","violations":[]}')
+        )
+        client = api_client.ERechnungsAmpelClient("era_live_test", session=session)
+        client.validate_invoice(b'<?xml version="1.0"?><Invoice/>', check_vies=True)
+        _, url, headers, _, _ = session.last_call
+        self.assertIn("check_vies=true", url)
+        self.assertEqual(headers.get("X-Erechnung-Check-Vies"), "1")
+
+    def test_normalize_inbox_email(self):
+        self.assertEqual(
+            api_client.normalize_inbox_email("  Demo@Eingang.eRechnungsAmpel.de "),
+            "demo@eingang.erechnungsampel.de",
+        )
+        self.assertEqual(api_client.normalize_inbox_email(""), "")
+        with self.assertRaises(api_client.ERechnungsAmpelError):
+            api_client.normalize_inbox_email("not-valid-email")
+
 
 if __name__ == "__main__":
     unittest.main()

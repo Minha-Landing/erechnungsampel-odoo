@@ -55,7 +55,10 @@
                             <field name="erechnungsampel_profile" invisible="not erechnungsampel_profile"/>
                             <field name="erechnungsampel_rules_version" invisible="not erechnungsampel_rules_version"/>
                         </group>
-                        <group string="Audit Metadata">
+                        <group string="4-Layer Checks &amp; Metadata">
+                            <field name="erechnungsampel_iban_check" invisible="not erechnungsampel_iban_check"/>
+                            <field name="erechnungsampel_vies_check" invisible="not erechnungsampel_vies_check"/>
+                            <field name="erechnungsampel_visual_check" invisible="not erechnungsampel_visual_check"/>
                             <field name="erechnungsampel_validated_at" invisible="not erechnungsampel_validated_at"/>
                             <field name="erechnungsampel_error_count"/>
                             <field name="erechnungsampel_warning_count"/>
@@ -76,6 +79,11 @@
                                 groups="account.group_account_invoice"/>
                         <button name="action_erechnungsampel_visualize_pdf"
                                 string="Download Readable PDF"
+                                type="object"
+                                class="btn-secondary me-2"
+                                groups="account.group_account_invoice"/>
+                        <button name="action_erechnungsampel_send_to_inbox"
+                                string="Send to eRechnungsAmpel Inbox"
                                 type="object"
                                 class="btn-secondary"
                                 groups="account.group_account_invoice"/>
