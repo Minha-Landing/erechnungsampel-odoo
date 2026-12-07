@@ -19,7 +19,7 @@ import requests
 DEFAULT_BASE_URL = "https://api.erechnungsampel.de"
 MAX_FILE_BYTES = 10 * 1024 * 1024  # 10 MiB API limit
 DEFAULT_TIMEOUT_SECONDS = 45
-USER_AGENT = "eRechnungsAmpel-Odoo/1.0.0"
+USER_AGENT = "eRechnungsAmpel-Odoo/1.1.0"
 
 _PDF_MAGIC = b"%PDF-"
 _RULE_DOC_HOSTS = {"erechnungsampel.de", "www.erechnungsampel.de"}
@@ -55,6 +55,23 @@ def normalize_base_url(raw: str | None) -> str:
     if parsed.scheme not in ("http", "https") or not parsed.netloc:
         return DEFAULT_BASE_URL
     return cleaned
+
+
+def validate_base_url(raw: str | None) -> str:
+    """Strictly validates an API base URL for settings storage (HTTPS required, except localhost)."""
+    cleaned = (raw or "").strip().rstrip("/")
+    if not cleaned:
+        return DEFAULT_BASE_URL
+    parsed = urlparse(cleaned)
+    host = (parsed.hostname or "").lower()
+    if parsed.scheme == "https" and parsed.netloc:
+        return cleaned
+    if parsed.scheme == "http" and host in ("localhost", "127.0.0.1"):
+        return cleaned
+    raise ERechnungsAmpelError(
+        "API Base URL must use HTTPS (default: https://api.erechnungsampel.de).",
+        code="invalid_base_url",
+    )
 
 
 def normalize_language(raw: str | None) -> str:
