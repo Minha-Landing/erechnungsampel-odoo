@@ -50,14 +50,16 @@ class TestAccountERechnungsAmpel(AccountTestInvoicingCommon):
         )
         settings.execute()
 
-        with patch(
-            "odoo.addons.account_erechnungsampel.services.api_client.ERechnungsAmpelClient.get_account",
-            return_value={"plan": "free", "credits": 50, "tariffs": {"validate": 1, "visualize": 1}},
-        ):
-            action = settings.action_erechnungsampel_test_connection()
-        self.assertEqual(action["tag"], "display_notification")
-        self.assertEqual(action["params"]["type"], "success")
-        self.assertIn("50", action["params"]["message"])
+        for plan, credits in (("free", 50), ("free", 15), ("free", 0), ("starter", 500), ("pro", 3000)):
+            with self.subTest(plan=plan, credits=credits), patch(
+                "odoo.addons.account_erechnungsampel.services.api_client.ERechnungsAmpelClient.get_account",
+                return_value={"plan": plan, "credits": credits, "tariffs": {"validate": 1, "visualize": 1}},
+            ):
+                action = settings.action_erechnungsampel_test_connection()
+                self.assertEqual(action["tag"], "display_notification")
+                self.assertEqual(action["params"]["type"], "success")
+                self.assertIn(plan.capitalize(), action["params"]["message"])
+                self.assertIn("%s credits" % credits, action["params"]["message"])
 
         bad_inbox = self.env["res.config.settings"].create(
             {"erechnungsampel_inbox_email": "not-an-email"}
@@ -284,3 +286,39 @@ class TestAccountERechnungsAmpel(AccountTestInvoicingCommon):
             self.assertIn("API timeout", m_err.erechnungsampel_last_error or "")
         finally:
             self.icp.set_param("account_erechnungsampel.auto_validate_on_post", "False")
+
+    def test_07_bulk_reports_all_pending_after_credit_or_key_refusal(self):
+        # Um lote pode ter vinte faturas mesmo se a cota for quinze.
+        invoices = self.env["account.move"]
+        for i in range(20):
+            invoices |= self.init_invoice("out_invoice", products=self.product_a)
+        invoices[-1].write({"erechnungsampel_status": "green"})
+        for status, successful, reason in ((402, 15, "not enough credits"), (401, 0, "key was rejected")):
+            replies = [{"traffic_light": "green"}] * successful + [
+                ERechnungsAmpelError("Test failure", status_code=status)
+            ]
+            with self.subTest(status=status), patch.object(
+                type(invoices), "_erechnungsampel_validate_single", side_effect=replies,
+            ) as validate:
+                result = invoices.action_erechnungsampel_bulk_validate()["params"]
+                self.assertEqual(validate.call_count, successful + 1)
+                self.assertTrue(result["sticky"])
+                self.assertEqual(result["type"], "warning")
+                self.assertIn(reason, result["message"])
+                self.assertIn("0 failed", result["message"])
+                self.assertIn("1 already valid", result["message"])
+                self.assertIn("%d pending" % (19 - successful), result["message"])
+                self.assertNotIn("validation complete", result["message"])
+
+    def test_08_account_balance_in_german_even_for_english_reports(self):
+        self.env["res.lang"]._activate_lang("de_DE")
+        settings = self.env["res.config.settings"].with_context(lang="de_DE").create(
+            {"erechnungsampel_language": "en"}
+        )
+        with patch(
+            "odoo.addons.account_erechnungsampel.services.api_client.ERechnungsAmpelClient.get_account",
+            return_value={"plan": "free", "credits": 15},
+        ):
+            result = settings.action_erechnungsampel_test_connection()
+        self.assertEqual(result["params"]["title"], "Mit eRechnungsAmpel verbunden")
+        self.assertIn("Guthaben: 15 Credits", result["params"]["message"])

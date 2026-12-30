@@ -120,6 +120,38 @@ class TestApiClient(unittest.TestCase):
             },
         )
 
+    def test_credit_balance_must_come_from_the_api(self):
+        for credits in (0, 15, 50, 500, 3000):
+            with self.subTest(credits=credits):
+                body = ('{"plan":"free","credits":%d}' % credits).encode()
+                client = api_client.ERechnungsAmpelClient("example", session=_DummySession(_DummyResponse(200, body)))
+                self.assertEqual(client.get_account()["credits"], credits)
+        for body in (
+            b'{"plan":"free"}', b'{"credits":15}', b'{"plan":"","credits":15}',
+            b'{"plan":"free","credits":false}', b'{"plan":"free","credits":-1}',
+            b'{"plan":"free","credits":15,"tariffs":"bad"}',
+        ):
+            with self.subTest(body=body):
+                client = api_client.ERechnungsAmpelClient("example", session=_DummySession(_DummyResponse(200, body)))
+                with self.assertRaises(api_client.ERechnungsAmpelError) as ctx:
+                    client.get_account()
+                self.assertEqual(ctx.exception.code, "invalid_schema")
+
+    def test_unavailable_key_points_to_active_key_without_assuming_a_free_slot(self):
+        for language, hint in (("de", "aktiv"), ("en", "active")):
+            for key in ("", "sample-key"):
+                with self.subTest(language=language, missing=not key):
+                    session = _DummySession(_DummyResponse(401, b'{"code":"invalid_key"}'))
+                    client = api_client.ERechnungsAmpelClient(key, language=language, session=session)
+                    with self.assertRaises(api_client.ERechnungsAmpelError) as ctx:
+                        client.get_account()
+                    self.assertEqual(ctx.exception.code, "invalid_key" if key else "missing_api_key")
+                    self.assertEqual(session.last_call is None, not key)
+                    message = str(ctx.exception)
+                    self.assertIn("/dashboard/keys", message)
+                    self.assertIn(hint, message)
+                    self.assertNotIn("sample-key", message)
+
     def test_parse_rfc9457_402_adds_billing_hint(self):
         err = api_client.parse_rfc9457_error(
             402,

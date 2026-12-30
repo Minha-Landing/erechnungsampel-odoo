@@ -11,27 +11,24 @@
                         <div class="o_era_settings_hero_brand">
                             <span class="o_era_settings_hero_title">eRechnungsAmpel</span>
                             <span class="o_era_settings_hero_tag">KoSIT · VIES · IBAN · EN 16931</span>
-                            <p class="o_era_settings_hero_sub">
-                                Official 4-layer validation (KoSIT, SEPA IBAN, EU VIES VAT ID, ZUGFeRD visual check),
-                                readable PDF rendering, and Email Inbox (Posteingang) forwarding.
-                                Included from the Free plan (50 checks/month, 10 inbox/month, up to 2 keys, no credit card).
-                                Processed in Frankfurt and deleted within 30 minutes.
-                            </p>
+                            <p class="o_era_settings_hero_sub">Check XRechnung and ZUGFeRD with KoSIT, compare the PDF with the XML and create a readable PDF. Files are deleted from our servers in Frankfurt within 30 minutes.</p>
+                            <p class="o_era_settings_hero_sub">Free includes 15 credits per month and 1 active API key. You can use up to 10 of these credits for invoices received by email.</p>
+                            <p class="o_era_settings_hero_sub">Accounts created from 1 January 2027 at 00:00 UTC use these limits immediately. Earlier accounts switch on 1 February 2027 at 00:00 UTC.</p>
                         </div>
                         <div class="o_era_settings_hero_cta">
                             <a href="https://erechnungsampel.de/dashboard/keys"
                                target="_blank"
                                rel="noopener noreferrer"
                                class="o_era_pill_cta">
-                                Get free API key (50 checks/mo) ↗
+                                Manage API keys
                             </a>
                         </div>
                     </div>
 
                     <setting id="erechnungsampel_api_key_setting"
                              string="API Key"
-                             help="Create an API key in your eRechnungsAmpel Dashboard (Free: 50/mo, Starter: 500/mo, Pro: 3,000/mo).">
-                        <field name="erechnungsampel_api_key" password="True" placeholder="era_live_..."/>
+                             help="Enter an active eRechnungsAmpel key and save your settings. Then select Test Connection to see your remaining credits.">
+                        <field name="erechnungsampel_api_key" class="w-100" password="True" placeholder="era_live_..."/>
                         <div class="mt8">
                             <button name="action_erechnungsampel_test_connection"
                                     type="object"
@@ -60,8 +57,8 @@
 
                     <setting id="erechnungsampel_inbox_setting"
                              string="eRechnungsAmpel Inbox Address (Posteingang)"
-                             help="Optional: copy your personal inbox address from erechnungsampel.de/dashboard/inbox to forward Odoo e-invoices for history and accounting/DATEV forwarding.">
-                        <field name="erechnungsampel_inbox_email" placeholder="example@eingang.erechnungsampel.de"/>
+                             help="Copy your inbox address from erechnungsampel.de/dashboard/inbox. Each email invoice check costs 1 credit. Forwarding to accounting requires Starter or Pro.">
+                        <field name="erechnungsampel_inbox_email" class="w-100" placeholder="example@eingang.erechnungsampel.de"/>
                     </setting>
 
                     <setting id="erechnungsampel_chatter_setting"
@@ -73,7 +70,7 @@
                     <setting id="erechnungsampel_base_url_setting"
                              string="API Base URL"
                              help="Default: https://api.erechnungsampel.de (server in Frankfurt, Germany).">
-                        <field name="erechnungsampel_base_url" placeholder="https://api.erechnungsampel.de"/>
+                        <field name="erechnungsampel_base_url" class="w-100" placeholder="https://api.erechnungsampel.de"/>
                     </setting>
                 </block>
             </xpath>

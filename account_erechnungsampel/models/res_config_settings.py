@@ -17,11 +17,7 @@ class ResConfigSettings(models.TransientModel):
     erechnungsampel_api_key = fields.Char(
         string="eRechnungsAmpel API Key",
         config_parameter="account_erechnungsampel.api_key",
-        help=(
-            "API key from your eRechnungsAmpel dashboard (era_live_...). "
-            "Included from the Free plan (50 checks/month, up to 2 active keys; "
-            "Starter: 500; Pro: 3,000)."
-        ),
+        help="Enter an active eRechnungsAmpel key and save your settings. Then select Test Connection to see your remaining credits.",
     )
     erechnungsampel_base_url = fields.Char(
         string="API Base URL",
@@ -66,11 +62,7 @@ class ResConfigSettings(models.TransientModel):
     erechnungsampel_inbox_email = fields.Char(
         string="eRechnungsAmpel Inbox Address (Posteingang)",
         config_parameter="account_erechnungsampel.inbox_email",
-        help=(
-            "Optional: your personal inbox address from erechnungsampel.de/dashboard/inbox "
-            "(e.g. abc123@eingang.erechnungsampel.de) to forward Odoo e-invoices for automated "
-            "checking and accounting/DATEV forwarding."
-        ),
+        help="Copy your inbox address from erechnungsampel.de/dashboard/inbox. Each email invoice check costs 1 credit. Forwarding to accounting requires Starter or Pro.",
     )
 
     def set_values(self):
@@ -108,7 +100,9 @@ class ResConfigSettings(models.TransientModel):
             .sudo()
             .get_param("account_erechnungsampel.base_url", DEFAULT_BASE_URL)
         )
-        language = self.erechnungsampel_language or "de"
+        # O teste de conexão é uma ação de interface, independente do
+        # idioma escolhido para os relatórios e as faturas em PDF.
+        language = "de" if (self.env.lang or "").startswith("de") else "en"
 
         client = ERechnungsAmpelClient(
             api_key=api_key,
@@ -120,8 +114,8 @@ class ResConfigSettings(models.TransientModel):
         except ERechnungsAmpelError as exc:
             raise UserError(str(exc)) from exc
 
-        plan = str(account.get("plan") or "free").capitalize()
-        credits_left = account.get("credits", 0)
+        plan = account["plan"].capitalize()
+        credits_left = account["credits"]
         tariffs = account.get("tariffs") or {}
         val_cost = tariffs.get("validate", 1)
         vis_cost = tariffs.get("visualize", 1)
