@@ -39,6 +39,14 @@
         vertical-align: middle;
     }
 
+    @media (max-width: 575px) {
+        .o_era_settings_hero_tag {
+            display: block;
+            width: fit-content;
+            margin: 4px 0 0;
+        }
+    }
+
     .o_era_settings_hero_sub {
         margin: 8px 0 0;
         color: #cbd5e1;
