@@ -379,9 +379,8 @@ class AccountMove(models.Model):
         if not client.api_key:
             raise UserError(
                 _(
-                    "No eRechnungsAmpel API key configured. Enter your API key in "
-                    "Accounting -> Configuration -> Settings -> eRechnungsAmpel "
-                    "(Free plan includes 50 checks/month)."
+                    "No eRechnungsAmpel API key configured. Enter an active key in "
+                    "Accounting → Configuration → Settings → eRechnungsAmpel."
                 )
             )
 
@@ -389,12 +388,11 @@ class AccountMove(models.Model):
         capped = max(0, len(invoices) - len(batch))
         ok_count = 0
         fail_count = 0
-        skip_count = 0
+        unchecked = batch.filtered(lambda m: m.erechnungsampel_status not in ("green", "yellow"))
+        skip_count = len(batch) - len(unchecked)
+        stop_reason = ""
 
-        for move in batch:
-            if move.erechnungsampel_status in ("green", "yellow"):
-                skip_count += 1
-                continue
+        for move in unchecked:
             try:
                 report = move._erechnungsampel_validate_single(client)
                 if report["traffic_light"] in ("green", "yellow"):
@@ -403,17 +401,39 @@ class AccountMove(models.Model):
                     fail_count += 1
             except ERechnungsAmpelError as exc:
                 move.write({"erechnungsampel_last_error": str(exc)})
-                fail_count += 1
                 if exc.status_code in (401, 402):
+                    # A fatura recusada por cota ou chave ainda precisa ser
+                    # conferida. Não a apresente como uma reprovação da KoSIT.
+                    stop_reason = (
+                        _(
+                            "Validation stopped because the API key was rejected. "
+                            "Check which key is active in your eRechnungsAmpel dashboard."
+                        )
+                        if exc.status_code == 401
+                        else _(
+                            "Validation stopped because there are not enough credits. "
+                            "Check your balance in your eRechnungsAmpel dashboard."
+                        )
+                    )
                     break
+                fail_count += 1
 
-        msg = _(
-            "Bulk KoSIT validation complete: %(ok)d valid, %(fail)d failed (check invoice details), "
-            "%(skip)d skipped (already valid).",
-            ok=ok_count,
-            fail=fail_count,
-            skip=skip_count,
-        )
+        if stop_reason:
+            msg = stop_reason + " " + _(
+                "Current batch · %(ok)d valid · %(fail)d failed · %(skip)d already valid · %(pending)d pending",
+                ok=ok_count,
+                fail=fail_count,
+                skip=skip_count,
+                pending=len(unchecked) - ok_count - fail_count,
+            )
+        else:
+            msg = _(
+                "Bulk KoSIT validation complete: %(ok)d valid, %(fail)d failed (check invoice details), "
+                "%(skip)d skipped (already valid).",
+                ok=ok_count,
+                fail=fail_count,
+                skip=skip_count,
+            )
         if capped > 0:
             msg += " " + _(
                 "Batch limit is %(limit)d invoices per run (%(extra)d not processed yet).",
@@ -427,8 +447,8 @@ class AccountMove(models.Model):
             "params": {
                 "title": _("eRechnungsAmpel Bulk Validation"),
                 "message": msg,
-                "type": "warning" if fail_count > 0 else "success",
-                "sticky": fail_count > 0,
+                "type": "warning" if stop_reason or fail_count else "success",
+                "sticky": bool(stop_reason or fail_count),
                 "next": {"type": "ir.actions.client", "tag": "soft_reload"},
             },
         }

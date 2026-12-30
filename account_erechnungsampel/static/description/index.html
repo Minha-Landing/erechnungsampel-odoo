@@ -23,11 +23,13 @@
                 eRechnungsAmpel Email Inbox (<em>Posteingang</em>) for accounting / DATEV / Steuerberater workflows.
             </p>
             <div style="background: #f0f6ff; border-left: 4px solid #2a6df4; padding: 14px 18px; border-radius: 6px; margin-top: 16px;">
-                <strong style="color: #000f27;">Included from the Free Plan &mdash; No Credit Card Required:</strong>
+                <strong style="color: #000f27;">Free plan</strong>
                 <span style="color: #334155;">
-                    Create a free account and API key at <code style="overflow-wrap: anywhere;">erechnungsampel.de/dashboard/keys</code>
-                    with <strong>50 validation checks/month</strong>, <strong>10 Email Inbox checks/month</strong>, and up to
-                    <strong>2 active API keys</strong>. Connection checks (<code>GET /v1/account</code>) consume 0 credits.
+                    Create a key at <code style="overflow-wrap: anywhere;">erechnungsampel.de/dashboard/keys</code> without a credit card.
+                    Free includes <strong>15 credits per month</strong> and <strong>1 active API key</strong>.
+                    You can use up to 10 of these credits for invoices received by email.
+                    Each check or readable PDF uses 1 credit. Testing the connection is free.
+                    Accounts created from 1 January 2027 at 00:00 UTC use these limits immediately. Earlier accounts switch on 1 February 2027 at 00:00 UTC.
                 </span>
             </div>
         </div>
@@ -68,7 +70,7 @@
                             Render raw XRechnung XML or ZUGFeRD PDFs into clean, human-readable German or English PDFs
                             attached directly to the Odoo invoice. Optionally configure your eRechnungsAmpel
                             <em>Posteingang</em> address (<code>@eingang.erechnungsampel.de</code>) to forward Odoo e-invoices
-                            for automated checking, dashboard metadata history, and Steuerberater / DATEV forwarding.
+                            for checking and dashboard history. Starter and Pro can forward invoices to a confirmed accounting mailbox. A rule in that mailbox can send them on to DATEV.
                         </p>
                     </div>
                 </div>
@@ -102,7 +104,7 @@
                     <strong>Connect in Odoo Accounting:</strong> Open
                     <em>Accounting &rarr; Configuration &rarr; Settings &rarr; eRechnungsAmpel</em>, paste your API key,
                     choose report language (<code>de</code> or <code>en</code>), optionally enable <em>Live EU VIES VAT ID check</em>
-                    or enter your <em>Posteingang</em> email address, and click <strong>Test Connection (0 credits)</strong>.
+                    or enter your <em>Posteingang</em> email address, and save the settings. Return to <em>eRechnungsAmpel</em> and click <strong>Test Connection (0 credits)</strong>.
                 </li>
                 <li>
                     <strong>Validate Invoices &amp; Vendor Bills:</strong> Open any invoice or vendor bill with an XRechnung XML
@@ -112,44 +114,47 @@
                 </li>
             </ol>
             <h4 style="color: #000f27; font-weight: 700; font-size: 16px; margin: 18px 0 10px;">
-                eRechnungsAmpel API &amp; Inbox Plans (Transparent Monthly Quotas)
+                API and inbox limits by plan
             </h4>
-            <div style="overflow-x: auto; -webkit-overflow-scrolling: touch; width: 100%;">
-            <table style="width: 100%; border-collapse: collapse; font-size: 13.5px; color: #334155;">
-                <thead>
-                    <tr style="background: #f8fafc; border-bottom: 2px solid #cbd5e1;">
-                        <th style="text-align: left; padding: 8px 10px;">Plan</th>
-                        <th style="text-align: left; padding: 8px 10px;">Price (excl. VAT)</th>
-                        <th style="text-align: left; padding: 8px 10px;">Monthly Credits</th>
-                        <th style="text-align: left; padding: 8px 10px;">Active API Keys</th>
-                        <th style="text-align: left; padding: 8px 10px;">Email Inbox (Posteingang)</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr style="border-bottom: 1px solid #e2e8f0;">
-                        <td style="padding: 8px 10px;"><strong>Free</strong></td>
-                        <td style="padding: 8px 10px;">0 &euro; / month</td>
-                        <td style="padding: 8px 10px;">50 checks / month</td>
-                        <td style="padding: 8px 10px;">Up to 2 keys</td>
-                        <td style="padding: 8px 10px;">10 invoices / month</td>
-                    </tr>
-                    <tr style="border-bottom: 1px solid #e2e8f0;">
-                        <td style="padding: 8px 10px;"><strong>Starter</strong></td>
-                        <td style="padding: 8px 10px;">9 &euro; / month (7.50 &euro; yearly)</td>
-                        <td style="padding: 8px 10px;">500 credits / month</td>
-                        <td style="padding: 8px 10px;">Up to 5 keys</td>
-                        <td style="padding: 8px 10px;">Included + accounting forwarding (0 extra credits)</td>
-                    </tr>
-                    <tr>
-                        <td style="padding: 8px 10px;"><strong>Pro</strong></td>
-                        <td style="padding: 8px 10px;">29 &euro; / month (24.17 &euro; yearly)</td>
-                        <td style="padding: 8px 10px;">3,000 credits / month</td>
-                        <td style="padding: 8px 10px;">Up to 20 keys</td>
-                        <td style="padding: 8px 10px;">Up to 20 client mailboxes (<em>Mandanten-Postf&auml;cher</em>)</td>
-                    </tr>
-                </tbody>
-            </table>
+            <div style="overflow-x: auto; width: 100%;">
+                <table style="width: 100%; border-collapse: collapse; font-size: 13.5px; color: #334155;">
+                    <thead>
+                        <tr style="background: #f8fafc; border-bottom: 2px solid #cbd5e1;">
+                            <th scope="col" style="text-align: left; padding: 8px 5px;">Plan</th>
+                            <th scope="col" style="text-align: left; padding: 8px 5px;">Monthly credits</th>
+                            <th scope="col" style="text-align: left; padding: 8px 5px;">Active API keys</th>
+                            <th scope="col" style="text-align: left; padding: 8px 5px;">Email inbox</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr style="border-bottom: 1px solid #e2e8f0;">
+                            <th scope="row" style="padding: 8px 5px;">Free</th>
+                            <td style="padding: 8px 5px;">15</td>
+                            <td style="padding: 8px 5px;">1</td>
+                            <td style="padding: 8px 5px;">Up to 10 invoices per month, counted against the 15 credits</td>
+                        </tr>
+                        <tr style="border-bottom: 1px solid #e2e8f0;">
+                            <th scope="row" style="padding: 8px 5px;">Starter</th>
+                            <td style="padding: 8px 5px;">500</td>
+                            <td style="padding: 8px 5px;">5</td>
+                            <td style="padding: 8px 5px;">Forwarding to accounting at no extra credit cost</td>
+                        </tr>
+                        <tr>
+                            <th scope="row" style="padding: 8px 5px;">Pro</th>
+                            <td style="padding: 8px 5px;">3,000</td>
+                            <td style="padding: 8px 5px;">20</td>
+                            <td style="padding: 8px 5px;">Up to 20 client mailboxes</td>
+                        </tr>
+                    </tbody>
+                </table>
             </div>
+            <p style="font-size: 14px; line-height: 1.6; color: #334155; margin: 12px 0 0;">
+                Accounts created from 1 January 2027 at 00:00 UTC use these Free limits immediately. Earlier accounts keep 50 monthly credits and up to 2 active API keys until 1 February 2027 at 00:00 UTC.
+            </p>
+            <p style="font-size: 14px; line-height: 1.6; color: #334155; margin: 12px 0 0;">
+                Free costs &euro;0. Starter costs &euro;9 per month and Pro costs &euro;29 per month.
+                With annual billing, the monthly rates are &euro;7.50 for Starter and &euro;24.17 for Pro. Prices exclude VAT.
+            </p>
         </div>
     </div>
 

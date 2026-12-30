@@ -19,7 +19,7 @@ import requests
 DEFAULT_BASE_URL = "https://api.erechnungsampel.de"
 MAX_FILE_BYTES = 10 * 1024 * 1024  # 10 MiB API limit
 DEFAULT_TIMEOUT_SECONDS = 45
-USER_AGENT = "eRechnungsAmpel-Odoo/1.1.0"
+USER_AGENT = "eRechnungsAmpel-Odoo/1.1.1"
 
 _PDF_MAGIC = b"%PDF-"
 _RULE_DOC_HOSTS = {"erechnungsampel.de", "www.erechnungsampel.de"}
@@ -274,6 +274,8 @@ def parse_rfc9457_error(
     status_code: int,
     raw_body: bytes | str,
     headers: dict[str, Any] | None = None,
+    *,
+    language: str = "en",
 ) -> ERechnungsAmpelError:
     """Parses RFC 9457 Problem JSON returned by api.erechnungsampel.de."""
     req_id = ""
@@ -300,15 +302,19 @@ def parse_rfc9457_error(
     message = detail or f"eRechnungsAmpel API returned HTTP {status_code}."
     if status_code == 402 or code == "insufficient_credits":
         hint = (
-            "Your monthly credit balance is exhausted. Switch plans or add credits at "
-            "https://erechnungsampel.de/dashboard/billing."
+            "Prüfen Sie Ihr Guthaben unter https://erechnungsampel.de/dashboard/billing."
+            if language == "de"
+            else "Check your credit balance at https://erechnungsampel.de/dashboard/billing."
         )
         if hint not in message:
             message = f"{message} {hint}".strip()
     elif status_code == 401:
         hint = (
-            "Check your API key in Accounting -> Configuration -> Settings -> eRechnungsAmpel "
-            "(create a key at https://erechnungsampel.de/dashboard/keys)."
+            "Prüfen Sie unter https://erechnungsampel.de/dashboard/keys, welcher Schlüssel "
+            "aktiv ist. Tragen Sie diesen Schlüssel in Odoo ein."
+            if language == "de"
+            else "Check which key is active at https://erechnungsampel.de/dashboard/keys "
+            "and enter it in Odoo."
         )
         if hint not in message:
             message = f"{message} {hint}".strip()
@@ -389,9 +395,12 @@ class ERechnungsAmpelClient:
     def _require_key(self) -> str:
         if not self.api_key:
             raise ERechnungsAmpelError(
-                "No eRechnungsAmpel API key configured. Enter your API key in "
-                "Accounting -> Configuration -> Settings -> eRechnungsAmpel "
-                "(included from the Free plan with 50 checks/month at https://erechnungsampel.de/dashboard/keys).",
+                "Kein API-Schlüssel eingerichtet. Tragen Sie unter Buchhaltung → Konfiguration → "
+                "Einstellungen → eRechnungsAmpel einen aktiven Schlüssel ein. "
+                "Ihre Schlüssel finden Sie unter https://erechnungsampel.de/dashboard/keys."
+                if self.language == "de"
+                else "No API key configured. Enter an active key in Accounting → Configuration → "
+                "Settings → eRechnungsAmpel. Find your keys at https://erechnungsampel.de/dashboard/keys.",
                 code="missing_api_key",
             )
         return self.api_key
@@ -420,7 +429,9 @@ class ERechnungsAmpelClient:
             ) from exc
 
         if resp.status_code >= 400:
-            raise parse_rfc9457_error(resp.status_code, resp.content, dict(resp.headers))
+            raise parse_rfc9457_error(
+                resp.status_code, resp.content, dict(resp.headers), language=self.language
+            )
 
         try:
             data = resp.json()
@@ -430,7 +441,15 @@ class ERechnungsAmpelClient:
                 status_code=resp.status_code,
                 code="invalid_json",
             ) from exc
-        if not isinstance(data, dict) or "plan" not in data:
+        # Uma resposta incompleta não comprova saldo zero nem um plano Free.
+        if (
+            not isinstance(data, dict)
+            or not isinstance(data.get("plan"), str)
+            or not data["plan"].strip()
+            or type(data.get("credits")) is not int
+            or data["credits"] < 0
+            or not isinstance(data.get("tariffs", {}), dict)
+        ):
             raise ERechnungsAmpelError(
                 "Unexpected account response schema from eRechnungsAmpel API.",
                 status_code=resp.status_code,
@@ -472,7 +491,9 @@ class ERechnungsAmpelClient:
             ) from exc
 
         if resp.status_code >= 400:
-            raise parse_rfc9457_error(resp.status_code, resp.content, dict(resp.headers))
+            raise parse_rfc9457_error(
+                resp.status_code, resp.content, dict(resp.headers), language=self.language
+            )
 
         try:
             raw = resp.json()
@@ -558,7 +579,9 @@ class ERechnungsAmpelClient:
             ) from exc
 
         if resp.status_code >= 400:
-            raise parse_rfc9457_error(resp.status_code, resp.content, dict(resp.headers))
+            raise parse_rfc9457_error(
+                resp.status_code, resp.content, dict(resp.headers), language=self.language
+            )
 
         pdf_bytes = resp.content or b""
         if not pdf_bytes.startswith(_PDF_MAGIC):
